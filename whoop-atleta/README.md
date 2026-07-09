@@ -107,6 +107,25 @@ Range di riferimento per atleti d'élite, da letteratura sportiva:
 Sono valori indicativi (variano per età, sesso, ruolo e metodo di misura).
 **Questa app non è un dispositivo medico.**
 
+## Coach AI (opzionale)
+
+Il pulsante **💬 Coach** apre una chat che risponde alle tue domande usando i tuoi dati.
+Richiede una chiave API di un modello. Su Vercel → Settings → Environment Variables aggiungi
+**una** di queste (poi Redeploy):
+
+| Nome | Dove ottenerla | Modello usato |
+|------|----------------|---------------|
+| `OPENAI_API_KEY` | platform.openai.com | gpt-4o-mini (economico) |
+| `ANTHROPIC_API_KEY` | console.anthropic.com | claude-3-5-haiku |
+
+Costo tipico: pochi centesimi. Senza chiave, il resto dell'app funziona lo stesso;
+solo la chat mostrerà un avviso di configurazione.
+
+**La stessa chiave** abilita anche il **riconoscimento del pasto da foto** (scheda Dieta →
+📷 Foto): la foto viene ridimensionata e inviata al modello di visione, che identifica il
+piatto, stima calorie/macro e consiglia il pasto successivo. Serve `OPENAI_API_KEY`
+(gpt-4o-mini) o `ANTHROPIC_API_KEY` (Claude 3 Haiku). Senza chiave, usa scrivi/detta (gratis).
+
 ## File del progetto
 
 ```

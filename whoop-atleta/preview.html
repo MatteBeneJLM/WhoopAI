@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b0e" />
+<title>WhoopAI · Il tuo profilo da atleta</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0b0e; --card:#14171e; --card2:#1b1f28; --line:#252b36;
+    --txt:#eef0f3; --mut:#868d99; --acc:#00e6a8; --acc2:#28c0ff;
+    --vo2:#00e6a8; --rhr:#ff6b81; --hrv:#b98bff; --rec:#3ce29a; --slp:#28c0ff; --str:#ffb020;
+    --pro:#28c0ff; --world:#7a828f; --warn:#ffb020; --bad:#ff5a6e; --good:#00e6a8;
+    --green:#00e6a8; --yellow:#ffd23f; --red:#ff5a6e; --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 30px);background:radial-gradient(1200px 500px at 50% -8%, rgba(0,230,168,.10), transparent 60%),var(--bg)}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 8px;position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 74%,transparent);z-index:20;backdrop-filter:blur(6px)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px;font-size:17px}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 16px var(--acc)}
+  .brand b{color:var(--acc)}
+  .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:40px;height:40px;border-radius:12px;font-size:17px;display:grid;place-items:center}
+  h1{font-size:23px;margin:8px 0 2px;letter-spacing:-.3px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+  button.primary{width:100%;background:linear-gradient(120deg,var(--acc),#00c4d6);color:#04120e;border:0;padding:16px;border-radius:15px;font-size:16px;font-weight:800}
+  button.ghost{width:100%;background:transparent;color:var(--txt);border:1px solid var(--line);padding:13px;border-radius:14px;font-size:14px;margin-top:10px}
+  input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:13px;border-radius:12px;font-size:15px;margin:6px 0 4px}
+  label{font-size:12px;color:var(--mut);display:block;margin-top:10px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .ranges{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+  .ranges::-webkit-scrollbar{display:none}
+  .ranges button{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--mut);padding:9px 14px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+  .ranges button.on{background:var(--txt);color:#0a0b0e;border-color:var(--txt)}
+  .hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#141a20,#0f1116);border:1px solid var(--line)}
+  .hero .glow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,168,.22),transparent 70%);top:-120px;right:-80px}
+  .hero-in{display:flex;align-items:center;gap:18px;position:relative}
+  .ring{width:112px;height:112px;flex:0 0 112px}
+  .hero .lbl{font-size:12px;color:var(--mut);letter-spacing:.5px}
+  .hero .val{font-size:22px;font-weight:800;margin:3px 0}
+  .hero .desc{font-size:12.5px;color:var(--mut)}
+  .hero p{font-size:13.5px;line-height:1.6;color:#cfd4dc;margin:14px 0 0;position:relative}
+  .msec{padding:18px}
+  .mhead{display:flex;align-items:center;gap:12px}
+  .mico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:0 0 42px}
+  .mtitle{font-weight:800;font-size:16px;line-height:1.1}.munit{font-size:11px;color:var(--mut)}
+  .mval{margin-left:auto;text-align:right}.mval .n{font-size:26px;font-weight:800;line-height:1}.mval .n small{font-size:12px;color:var(--mut);font-weight:600}
+  .trend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;margin-top:5px}
+  .trend.good{background:rgba(0,230,168,.14);color:var(--good)}.trend.warn{background:rgba(255,176,32,.14);color:var(--warn)}.trend.flat{background:var(--card2);color:var(--mut)}
+  .spark{height:64px;margin:14px 0 4px}
+  .sec-lbl{font-size:11px;color:var(--mut);letter-spacing:.5px;margin:16px 0 6px;text-transform:uppercase;font-weight:700}
+  .desc{font-size:13.5px;line-height:1.6;color:#aeb4bf}
+  .ana{font-size:14px;line-height:1.65;color:#d6dae1}.ana b{color:var(--txt)}
+  .bar{height:10px;background:var(--card2);border-radius:6px;position:relative;overflow:visible;margin:14px 0 0}
+  .bar .mk{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;transform:translateX(-1px)}
+  .mk.you{box-shadow:0 0 10px currentColor}
+  .scale{display:flex;justify-content:space-between;color:var(--mut);font-size:10px;margin-top:8px}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .pctwrap{margin-top:14px}.pctbar{height:8px;border-radius:5px;background:var(--card2);position:relative;overflow:hidden;margin-top:6px}
+  .pctbar .p{position:absolute;top:0;bottom:0;left:0;border-radius:5px}.kv{font-size:12px;color:var(--mut)}
+  .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .substat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .substat .n{font-size:18px;font-weight:800}.substat .n small{font-size:11px;color:var(--mut);font-weight:600}
+  .substat .l{font-size:11px;color:var(--mut);margin-top:2px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat .n{font-size:22px;font-weight:800}.stat .n small{font-size:12px;color:var(--mut);font-weight:600}.stat .l{font-size:11px;color:var(--mut);margin-top:2px}
+  .zones{display:flex;gap:4px;margin-top:10px;height:10px;border-radius:5px;overflow:hidden}.zones span{display:block}
+  .wk{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .wk:last-child{border:0}.wk .n{font-size:14px;font-weight:700;text-transform:capitalize}.wk .d{font-size:11px;color:var(--mut)}.wk .s{font-size:16px;font-weight:800;color:var(--str)}
+  /* readiness */
+  .traffic{display:flex;align-items:center;gap:16px}
+  .tlight{width:64px;height:64px;border-radius:50%;flex:0 0 64px;display:grid;place-items:center;font-size:26px}
+  .tg{background:radial-gradient(circle at 35% 30%,#00ffbf,#00a878);box-shadow:0 0 26px rgba(0,230,168,.6)}
+  .ty{background:radial-gradient(circle at 35% 30%,#ffe37a,#e0a800);box-shadow:0 0 26px rgba(255,210,63,.5)}
+  .tr{background:radial-gradient(circle at 35% 30%,#ff8a99,#d63a4c);box-shadow:0 0 26px rgba(255,90,110,.5)}
+  /* twin */
+  .twin{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .twin .av{width:52px;height:52px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:26px}
+  .twin .nm{font-weight:800;font-size:17px}.twin .mt{font-size:12px;color:var(--acc)}
+  .mrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px}
+  .mrow .lab{flex:0 0 92px;color:var(--mut)}
+  .mrow .track{flex:1;height:7px;background:var(--card2);border-radius:5px;overflow:hidden}
+  .mrow .track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .mrow .pc{flex:0 0 38px;text-align:right;font-weight:700}
+  .insight{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.55;color:#d6dae1}
+  .insight:last-child{border:0}.insight .i{flex:0 0 22px}
+  .pred{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px;text-align:center}
+  .pred .p{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .pred .t{font-size:20px;font-weight:800}.pred .d{font-size:11px;color:var(--mut);margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}td.me{font-weight:800}
+  .nudge{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:13px;z-index:50;max-width:90%}
+  .center{text-align:center}.spin{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;margin:34px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a{color:var(--acc2)}details{margin-top:8px}summary{color:var(--mut);font-size:13px;cursor:pointer}
+  .foot{color:var(--mut);font-size:11px;text-align:center;margin:24px 0 8px;line-height:1.5}
+  .fade{animation:fade .4s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .divh{font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:800;margin:26px 4px 2px}
+  .delta{font-size:12px;font-weight:700}.delta.up{color:var(--good)}.delta.dn{color:var(--warn)}
+  .macros{display:flex;gap:10px;margin-top:10px}.macro{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .macro .n{font-size:19px;font-weight:800}.macro .l{font-size:11px;color:var(--mut)}
+  .goalseg{display:flex;gap:6px;margin-top:8px}.goalseg .g{flex:1;text-align:center;padding:9px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mut)}.goalseg .g.on{background:var(--acc);color:#04120e}
+  .food{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:7px 12px;margin:4px 5px 0 0;font-size:12.5px}
+  .plan{display:flex;flex-direction:column;gap:8px}
+  .day{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .day .dn{font-weight:800;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
+  .exs{display:flex;flex-wrap:wrap;gap:8px}
+  .ex{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px}
+  .ex .im{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1f2733,#161b22);display:grid;place-items:center;font-size:17px}
+  .ex .rm{color:var(--mut);cursor:pointer;font-weight:800;margin-left:2px}
+  .addbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.addbar select,.addbar input{margin:0;padding:9px;font-size:12px;flex:1;min-width:80px}
+  .addbar button{background:var(--acc);color:#04120e;border:0;border-radius:10px;padding:0 14px;font-weight:800;font-size:13px}
+  .coachbtn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:40;background:linear-gradient(120deg,var(--acc),#00c4d6);color:#04120e;border:0;border-radius:30px;padding:14px 18px;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,230,168,.35)}
+  .coachwrap{position:fixed;inset:0;z-index:60;background:rgba(4,6,9,.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end}
+  .coachpanel{background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:680px;margin:0 auto;max-height:86vh;display:flex;flex-direction:column}
+  .coachhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .coachmsgs{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:85%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.5}
+  .msg.u{align-self:flex-end;background:var(--acc);color:#04120e;border-bottom-right-radius:5px}
+  .msg.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .coachin{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+  .coachin input{margin:0}.coachin button{background:var(--acc);color:#04120e;border:0;border-radius:12px;padding:0 16px;font-weight:800}
+  .qchip{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:7px 11px;font-size:12px;color:var(--mut);cursor:pointer}
+  /* tab bar */
+  body{padding-bottom:calc(env(safe-area-inset-bottom) + 78px)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(10,11,14,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px)}
+  .tabbar button{flex:1;background:transparent;border:0;color:var(--mut);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px}
+  .tabbar button .ic{font-size:20px}
+  .tabbar button.on{color:var(--acc)}
+  /* meal logger */
+  .mealin{display:flex;gap:8px;margin-top:8px}.mealin input{margin:0}
+  .mealbtns{display:flex;gap:8px;margin-top:8px}.mealbtns button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font-size:13px;font-weight:700}
+  .mealitem{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.mealitem:last-child{border:0}
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;background:var(--card2);border:1px solid var(--line);margin-right:4px}
+  .sugg{background:linear-gradient(180deg,rgba(0,230,168,.08),transparent);border:1px solid rgba(0,230,168,.28);border-radius:14px;padding:14px;margin-top:12px}
+  /* exercise library */
+  .exfilter{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.exfilter::-webkit-scrollbar{display:none}
+  .exfilter button{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:8px 13px;border-radius:20px;font-size:12.5px;font-weight:700;white-space:nowrap}.exfilter button.on{background:var(--acc);color:#04120e}
+  .excard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+  .exph{width:100%;height:170px;background:#0f141b;object-fit:cover;display:block}
+  .exfb{width:100%;height:170px;background:linear-gradient(135deg,#1a212b,#12161d);display:none;place-items:center;font-size:56px}
+  .exbody{padding:14px}.exbody .t{font-weight:800;font-size:15px}.exbody .m{font-size:11px;color:var(--mut);margin-top:2px}
+  .exbody ol{margin:10px 0 0;padding-left:18px;font-size:13px;color:#c3c9d2;line-height:1.6}
+  .thumb{width:54px;height:54px;border-radius:10px;object-fit:cover}
+  .svgtile{display:grid;place-items:center;background:linear-gradient(135deg,#12202a,#0f151c)}
+  .svgtile svg{width:78%;height:78%}
+  .exph.svgtile{height:170px}
+  .exrow{display:flex;align-items:center;gap:11px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:7px}
+  .im2{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:0 0 48px}
+  .im.svgtile{font-size:16px}.im2.svgtile{font-size:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="coachroot"></div>
+<script>
+/* ==================== CONFIG ==================== */
+const WHOOP_AUTH="https://api.prod.whoop.com/oauth/oauth2/auth";
+const WHOOP_API="https://api.prod.whoop.com/developer";
+const SCOPES=["read:recovery","read:cycles","read:sleep","read:workout","read:profile","read:body_measurement","offline"];
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),del:(k)=>localStorage.removeItem(k)};
+const cfg=()=>({clientId:LS.get("cfg_clientId",""),proxyBase:LS.get("cfg_proxyBase",""),mode:LS.get("cfg_mode","proxy"),
+  age:LS.get("cfg_age",null),sex:LS.get("cfg_sex","M"),range:LS.get("cfg_range","30g"),
+  goal:LS.get("cfg_goal","mant"),wOv:LS.get("cfg_w",null),hOv:LS.get("cfg_h",null)});
+const tokens=()=>LS.get("tokens",null);
+const redirectUri=()=>location.origin+location.pathname;
+
+const RANGES={oggi:{d:1,pages:1,lab:"Oggi"},"7g":{d:7,pages:2,lab:"7 giorni"},"30g":{d:30,pages:3,lab:"30 giorni"},
+  "6m":{d:183,pages:8,lab:"6 mesi"},"1a":{d:365,pages:15,lab:"1 anno"},"sempre":{d:null,pages:22,lab:"Sempre"}};
+
+/* Roster atleti — valori INDICATIVI/stimati (VO₂max spesso citate; HRV/FC stimate per archetipo sport) */
+function A(name,short,sport,emoji,vo2max,rhr,hrv,sleep,strain){return{name,short,sport,emoji,vo2max,rhr,hrv,sleep,strain};}
+const ATHLETES=[
+  A("Eliud Kipchoge","Kipchoge","Corsa · Maratona","🏃",80,33,120,90,17),
+  A("Kilian Jornet","Jornet","Trail / Skyrunning","🏔️",85,34,125,90,18),
+  A("Jakob Ingebrigtsen","Ingebrigtsen","Mezzofondo","🏃",82,35,115,89,17),
+  A("Mo Farah","Farah","Corsa","🏃",81,36,110,88,17),
+  A("Paula Radcliffe","Radcliffe","Maratona (F)","🏃‍♀️",70,38,105,88,16),
+  A("Tadej Pogačar","Pogačar","Ciclismo","🚴",89,32,130,90,18),
+  A("Chris Froome","Froome","Ciclismo","🚴",84,33,125,89,18),
+  A("Miguel Indurain","Indurain","Ciclismo","🚴",88,28,130,90,18),
+  A("Marco Pantani","Pantani","Ciclismo","🚴",85,34,120,88,18),
+  A("Bjørn Dæhlie","Dæhlie","Sci di fondo","⛷️",92,32,135,91,18),
+  A("Jan Frodeno","Frodeno","Triathlon","🏊‍♂️",80,35,120,90,18),
+  A("Matthew Pinsent","Pinsent","Canottaggio","🚣",70,40,100,88,17),
+  A("Michael Phelps","Phelps","Nuoto","🏊",68,40,100,88,16),
+  A("Katie Ledecky","Ledecky","Nuoto (F)","🏊‍♀️",62,42,95,88,16),
+  A("Cristiano Ronaldo","Ronaldo","Calcio","⚽",64,38,90,88,15),
+  A("Lionel Messi","Messi","Calcio","⚽",62,42,85,87,14),
+  A("Erling Haaland","Haaland","Calcio","⚽",60,44,82,87,15),
+  A("N'Golo Kanté","Kanté","Calcio","⚽",66,40,92,87,16),
+  A("Kevin De Bruyne","De Bruyne","Calcio","⚽",63,42,88,87,15),
+  A("LeBron James","LeBron","Basket","🏀",58,45,80,88,15),
+  A("Michael Jordan","Jordan","Basket","🏀",56,46,78,86,14),
+  A("Giannis Antetokounmpo","Giannis","Basket","🏀",57,46,80,87,15),
+  A("Novak Djokovic","Djokovic","Tennis","🎾",60,48,85,88,14),
+  A("Rafael Nadal","Nadal","Tennis","🎾",58,46,82,87,15),
+  A("Carlos Alcaraz","Alcaraz","Tennis","🎾",60,47,85,88,15),
+  A("Roger Federer","Federer","Tennis","🎾",55,48,80,88,13),
+  A("Usain Bolt","Bolt","Sprint","⚡",52,50,75,86,13),
+  A("Patrick Mahomes","Mahomes","Football americano","🏈",50,52,72,85,13),
+  A("Anthony Joshua","Joshua","Boxe","🥊",55,45,80,86,15),
+  A("Conor McGregor","McGregor","MMA","🥊",55,46,80,85,15),
+  A("Simone Biles","Biles","Ginnastica (F)","🤸‍♀️",52,48,78,87,14),
+  A("Marcel Hirscher","Hirscher","Sci alpino","⛷️",58,44,85,87,15),
+  A("Lewis Hamilton","Hamilton","Formula 1","🏎️",58,44,85,87,14),
+  A("Sebastian Coe","Coe","Mezzofondo","🏃",77,36,112,88,17),
+];
+const GEN={vo2max:67,rhr:40,hrv:98,sleep:89,strain:15}; // riferimento "élite generale"
+
+const METRICS=[
+  {key:"vo2max",name:"VO₂max",unit:"ml/kg/min",hex:"#00e6a8",icon:"🫀",dir:"up",world:true,
+   desc:"La cilindrata del tuo motore aerobico: il massimo ossigeno che il corpo usa sotto sforzo. È l'indicatore più legato alla performance di resistenza."},
+  {key:"rhr",name:"FC a riposo",unit:"bpm",hex:"#ff6b81",icon:"❤️",dir:"down",world:true,
+   desc:"I battiti al minuto a riposo completo. Più bassa = cuore più efficiente, che pompa più sangue a ogni battito."},
+  {key:"hrv",name:"HRV (RMSSD)",unit:"ms",hex:"#b98bff",icon:"📈",dir:"up",world:true,
+   desc:"La variabilità tra un battito e l'altro: specchio del sistema nervoso e del recupero. Alta = pronto; bassa = stanco o stressato."},
+  {key:"strain",name:"Strain",unit:"",hex:"#ffb020",icon:"🔥",dir:"up",world:false,
+   desc:"Il carico cardiovascolare giornaliero (0–21). Va bilanciato col recupero: troppo a lungo senza recuperare porta a calo di forma."},
+];
+const SCALE={vo2max:[30,85],rhr:[30,80],hrv:[15,150],recovery:[0,100],sleep:[45,100],strain:[5,21]};
+const M=Object.fromEntries(METRICS.map(m=>[m.key,m]));
+let DATA=null, CHARTS=[], SELPRO=null, RADARCH=null;
+
+/* ==================== NORME MONDIALI ==================== */
+function interp(x,xs,ys){if(x<=xs[0])return ys[0];if(x>=xs[xs.length-1])return ys[ys.length-1];for(let i=0;i<xs.length-1;i++){if(x<=xs[i+1]){const t=(x-xs[i])/(xs[i+1]-xs[i]);return ys[i]+t*(ys[i+1]-ys[i]);}}return ys[ys.length-1];}
+const AGES=[25,35,45,55,65,75];
+function vo2Median(a,s){const m=interp(a,AGES,[48,44,39,35,30,24]);return s==="F"?m-8:m;}
+function hrvMedian(a){return interp(a,AGES,[50,42,34,28,24,20]);}
+const RHR_MEAN=71,RHR_SD=11,VO2_SD=9,HRV_SD=18;
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function cdf(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function worldPct(key,val){const c=cfg();if(val==null||c.age==null)return null;const a=+c.age,s=c.sex;
+  if(key==="vo2max")return Math.round(cdf((val-vo2Median(a,s))/VO2_SD)*100);
+  if(key==="hrv")return Math.round(cdf((val-hrvMedian(a))/HRV_SD)*100);
+  if(key==="rhr")return Math.round(cdf((RHR_MEAN-val)/RHR_SD)*100);return null;}
+function worldMedian(key){const c=cfg();if(c.age==null)return null;const a=+c.age;
+  if(key==="vo2max")return vo2Median(a,c.sex);if(key==="hrv")return hrvMedian(a);if(key==="rhr")return RHR_MEAN;return null;}
+
+/* ==================== HELPERS ==================== */
+const app=document.getElementById("app");
+function toast(m,ms=2600){const t=document.getElementById("toast");t.innerHTML=`<div class="toast">${m}</div>`;setTimeout(()=>t.innerHTML="",ms);}
+const fmt=(v,d=0)=>v==null||isNaN(v)?"–":(+v).toFixed(d);
+const ord=n=>n+"°";
+const avg=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const clampPct=(v,mn,mx)=>Math.max(1,Math.min(99,(v-mn)/(mx-mn)*100));
+const ds=d=>new Date(d).toISOString().slice(0,10);
+function addDays(str,n){const d=new Date(str+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function fmtTime(min){if(min==null||!isFinite(min))return "–";const s=Math.round(min*60);const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(ss).padStart(2,"0")}`:`${m}:${String(ss).padStart(2,"0")}`;}
+
+/* ==================== OAUTH ==================== */
+function login(){const c=cfg();if(!c.clientId){toast("Inserisci il Client ID ⚙️");return openSettings();}
+  const state=Math.random().toString(36).slice(2);LS.set("oauth_state",state);
+  const u=new URL(WHOOP_AUTH);u.searchParams.set("client_id",c.clientId);u.searchParams.set("redirect_uri",redirectUri());
+  u.searchParams.set("response_type","code");u.searchParams.set("scope",SCOPES.join(" "));u.searchParams.set("state",state);location.href=u.toString();}
+async function exchangeCode(code){const c=cfg();const base=c.proxyBase||"";
+  const res=await fetch(base+"/api/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grant_type:"authorization_code",code,redirect_uri:redirectUri()})});
+  if(!res.ok)throw new Error("Scambio token fallito ("+res.status+").");saveTokens(await res.json());}
+async function refresh(){const t=tokens(),c=cfg();if(!t?.refresh_token)throw new Error("no refresh");const base=c.proxyBase||"";
+  const res=await fetch(base+"/api/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grant_type:"refresh_token",refresh_token:t.refresh_token})});
+  if(!res.ok)throw new Error("refresh failed");saveTokens(await res.json());}
+function saveTokens(t){if(!t.access_token)throw new Error("token mancante");t.expires_at=Date.now()+((t.expires_in||3600)-60)*1000;const p=tokens();if(!t.refresh_token&&p?.refresh_token)t.refresh_token=p.refresh_token;LS.set("tokens",t);}
+
+/* ==================== API ==================== */
+async function ensureToken(){const t=tokens();if(!t)throw new Error("not connected");if(cfg().mode==="direct")return t.access_token;if(Date.now()>(t.expires_at||0))await refresh();return tokens().access_token;}
+async function api(path){const c=cfg();const at=await ensureToken();let url,opts={headers:{Authorization:"Bearer "+at}};
+  if(c.mode==="direct")url=WHOOP_API+path;else url=(c.proxyBase||"")+"/api/proxy?path="+encodeURIComponent(path);
+  const res=await fetch(url,opts);if(res.status===401){if(c.mode!=="direct"){await refresh();return api(path);}throw new Error("401 – riconnetti");}
+  if(!res.ok)throw new Error(path+" → "+res.status);return res.json();}
+async function collect(path,pages,startISO,endISO){let out=[],token=null;for(let i=0;i<pages;i++){
+  let p=path+(path.includes("?")?"&":"?")+"limit=25";if(startISO)p+="&start="+encodeURIComponent(startISO);if(endISO)p+="&end="+encodeURIComponent(endISO);if(token)p+="&nextToken="+encodeURIComponent(token);
+  let j;try{j=await api(p);}catch(e){break;}out=out.concat(j.records||[]);token=j.next_token;if(!token)break;}return out;}
+function curFrom(R,C,S,maxHR){const rhr=R.map(x=>x.score.resting_heart_rate).filter(Boolean),hrv=R.map(x=>x.score.hrv_rmssd_milli).filter(Boolean),rec=R.map(x=>x.score.recovery_score).filter(v=>v!=null),slp=S.map(x=>x.score.sleep_performance_percentage).filter(v=>v!=null),str=C.map(x=>x.score.strain).filter(v=>v!=null),vo2=maxHR?rhr.map(r=>15.3*maxHR/r):[];return{vo2max:avg(vo2),rhr:avg(rhr),hrv:avg(hrv),recovery:avg(rec),sleep:avg(slp),strain:avg(str)};}
+
+/* ==================== LOAD + ANALYZE ==================== */
+async function loadAll(){render(loadingView());
+  const c=cfg();const rg=RANGES[c.range]||RANGES["30g"];
+  const startISO=rg.d?new Date(Date.now()-rg.d*86400000).toISOString():null;
+  const [profile,body,rec,cyc,slp,wk]=await Promise.all([
+    api("/v2/user/profile/basic").catch(()=>null),api("/v2/user/measurement/body").catch(()=>null),
+    collect("/v2/recovery",rg.pages,startISO),collect("/v2/cycle",rg.pages,startISO),
+    collect("/v2/activity/sleep",rg.pages,startISO),collect("/v2/activity/workout",Math.min(rg.pages,10),startISO)]);
+  const maxHR=body?.max_heart_rate;
+  const asc=a=>[...a].reverse();
+  const R=asc(rec.filter(x=>x.score_state==="SCORED"&&x.score));
+  const C=asc(cyc.filter(x=>x.score_state==="SCORED"&&x.score));
+  const S=asc(slp.filter(x=>x.score_state==="SCORED"&&x.score));
+  const W=wk.filter(x=>x.score);
+  const ser={};
+  ser.rhr=R.map(x=>x.score.resting_heart_rate).filter(Boolean);
+  ser.hrv=R.map(x=>x.score.hrv_rmssd_milli).filter(Boolean);
+  ser.recovery=R.map(x=>x.score.recovery_score).filter(v=>v!=null);
+  ser.vo2max=maxHR?R.map(x=>x.score.resting_heart_rate).filter(Boolean).map(r=>15.3*(maxHR/r)):[];
+  ser.sleep=S.map(x=>x.score.sleep_performance_percentage).filter(v=>v!=null);
+  ser.strain=C.map(x=>x.score.strain).filter(v=>v!=null);
+  const asleep=x=>{const st=x.score.stage_summary;return st?st.total_in_bed_time_milli-st.total_awake_time_milli:null;};
+  const ex={maxHR,weight:body?.weight_kilogram,height:body?.height_meter,
+    rhrMin:ser.rhr.length?Math.min(...ser.rhr):null,hrvMax:ser.hrv.length?Math.max(...ser.hrv):null,
+    resp:avg(S.map(x=>x.score.respiratory_rate).filter(Boolean)),spo2:avg(R.map(x=>x.score.spo2_percentage).filter(Boolean)),
+    skin:avg(R.map(x=>x.score.skin_temp_celsius).filter(Boolean)),
+    sleepHrs:avg(S.map(x=>{const a=asleep(x);return a?a/3600000:null}).filter(Boolean)),
+    hoursNeeded:avg(S.map(x=>{const n=x.score.sleep_needed;return n?(n.baseline_milli+n.need_from_sleep_debt_milli+n.need_from_recent_strain_milli+(n.need_from_recent_nap_milli||0))/3600000:null}).filter(Boolean)),
+    inBed:avg(S.map(x=>x.score.stage_summary?x.score.stage_summary.total_in_bed_time_milli/3600000:null).filter(Boolean)),
+    sleepEff:avg(S.map(x=>x.score.sleep_efficiency_percentage).filter(v=>v!=null)),
+    sleepCons:avg(S.map(x=>x.score.sleep_consistency_percentage).filter(v=>v!=null)),
+    remPct:avg(S.map(x=>{const a=asleep(x);return a?x.score.stage_summary.total_rem_sleep_time_milli/a*100:null}).filter(v=>v!=null)),
+    swsPct:avg(S.map(x=>{const a=asleep(x);return a?x.score.stage_summary.total_slow_wave_sleep_time_milli/a*100:null}).filter(v=>v!=null)),
+    lightPct:avg(S.map(x=>{const a=asleep(x);return a?x.score.stage_summary.total_light_sleep_time_milli/a*100:null}).filter(v=>v!=null)),
+    awakeMin:avg(S.map(x=>x.score.stage_summary?x.score.stage_summary.total_awake_time_milli/60000:null).filter(v=>v!=null)),
+    disturb:avg(S.map(x=>x.score.stage_summary?x.score.stage_summary.disturbance_count:null).filter(v=>v!=null)),
+    cycles:avg(S.map(x=>x.score.stage_summary?x.score.stage_summary.sleep_cycle_count:null).filter(v=>v!=null)),
+    dayKcal:avg(C.map(x=>x.score.kilojoule).filter(Boolean))!=null?avg(C.map(x=>x.score.kilojoule).filter(Boolean))/4.184:null,
+    greenDays:ser.recovery.filter(v=>v>=67).length,yellowDays:ser.recovery.filter(v=>v>=34&&v<67).length,redDays:ser.recovery.filter(v=>v<34).length,
+    recVo2:ser.vo2max.length?Math.max(...ser.vo2max):null,recStrain:ser.strain.length?Math.max(...ser.strain):null,recSleep:ser.sleep.length?Math.max(...ser.sleep):null,recRec:ser.recovery.length?Math.max(...ser.recovery):null,
+    streak:(()=>{let s=0;for(let i=ser.recovery.length-1;i>=0;i--){if(ser.recovery[i]>=67)s++;else break;}return s;})(),
+    nDays:R.length};
+  const cur={};["vo2max","rhr","hrv","strain"].forEach(k=>cur[k]=avg(ser[k]));cur.recovery=avg(ser.recovery);cur.sleep=avg(ser.sleep);
+  // mappe per data (per gli insight)
+  const recMap={},strainMap={},sleepMap={};
+  R.forEach(x=>recMap[ds(x.created_at)]={rec:x.score.recovery_score,hrv:x.score.hrv_rmssd_milli,rhr:x.score.resting_heart_rate});
+  C.forEach(x=>strainMap[ds(x.start)]=x.score.strain);
+  S.forEach(x=>{const a=asleep(x);sleepMap[ds(x.end)]={perf:x.score.sleep_performance_percentage,hrs:a?a/3600000:null};});
+  // attività
+  const act={n:W.length,dist:sum(W.map(w=>w.score.distance_meter||0)),kcal:sum(W.map(w=>(w.score.kilojoule||0)/4.184)),
+    avgStrain:avg(W.map(w=>w.score.strain).filter(v=>v!=null)),bySport:{},zones:[0,0,0,0,0,0]};
+  W.forEach(w=>{const s=w.sport_name||"attività";act.bySport[s]=(act.bySport[s]||0)+1;const z=w.score.zone_durations;
+    if(z)["zone_zero_milli","zone_one_milli","zone_two_milli","zone_three_milli","zone_four_milli","zone_five_milli"].forEach((k,i)=>act.zones[i]+=(z[k]||0));});
+  // periodo precedente (confronto vs te stesso)
+  let prev=null;if(rg.d){try{const ps=new Date(Date.now()-2*rg.d*86400000).toISOString(),pe=new Date(Date.now()-rg.d*86400000).toISOString();
+    const [pr,pc,psl]=await Promise.all([collect("/v2/recovery",rg.pages,ps,pe),collect("/v2/cycle",rg.pages,ps,pe),collect("/v2/activity/sleep",rg.pages,ps,pe)]);
+    prev=curFrom(pr.filter(x=>x.score_state==="SCORED"&&x.score),pc.filter(x=>x.score_state==="SCORED"&&x.score),psl.filter(x=>x.score_state==="SCORED"&&x.score),maxHR);}catch(e){}}
+  DATA={profile,body,ser,cur,ex,act,prev,maps:{recMap,strainMap,sleepMap},workouts:W.slice(0,6),range:c.range};
+  renderDashboard();}
+
+/* ==================== SCORE / TREND / FEATURES ==================== */
+function proProx(key,val,ref){const p=(ref||GEN)[key];if(val==null||p==null)return 0;const m=M[key]||{dir:key==="rhr"?"down":"up"};
+  if(m.dir==="up"){const base=key==="vo2max"?30:key==="hrv"?18:key==="sleep"?45:5;return Math.max(0,Math.min(115,(val-base)/(p-base)*100));}
+  const worst=80;return Math.max(0,Math.min(115,(worst-val)/(worst-p)*100));}
+function overallScore(){const ks=["vo2max","rhr","hrv","sleep"];const vs=ks.map(k=>proProx(k,DATA.cur[k])).filter(v=>v>0);return vs.length?Math.round(vs.reduce((a,b)=>a+b,0)/vs.length):0;}
+function scoreLabel(s){return s>=98?"Livello pro":s>=82?"Molto competitivo":s>=64?"Avanzato":s>=46?"Intermedio":"In costruzione";}
+function trendOf(key){const a=DATA.ser[key];if(!a||a.length<4)return null;const h=Math.floor(a.length/2);return avg(a.slice(h))-avg(a.slice(0,h));}
+function normUp(key,val){const[mn,mx]=SCALE[key];const p=Math.max(0,Math.min(100,(val-mn)/(mx-mn)*100));return (M[key]?M[key].dir:(key==="rhr"?"down":"up"))==="down"?100-p:p;}
+
+function readiness(){const rc=DATA.ser.recovery;if(!rc.length)return null;const last=rc[rc.length-1];
+  const hrv=DATA.ser.hrv,st=DATA.ser.strain;const lastHrv=hrv[hrv.length-1],mHrv=avg(hrv),recentStrain=avg(st.slice(-3));
+  let level,txt;if(last>=67){level="g";txt="Semaforo verde: sei pronto a spingere. Ottima giornata per un allenamento intenso, intervalli o una gara.";}
+  else if(last>=34){level="y";txt="Semaforo giallo: allenamento moderato, tecnica o Zona 2. Non alzare troppo il carico oggi.";}
+  else{level="r";txt="Semaforo rosso: priorità al recupero. Riposo o recupero attivo leggero e sonno abbondante.";}
+  if(lastHrv!=null&&mHrv&&lastHrv<mHrv*0.85)txt+=" La tua HRV odierna è sotto la tua media: non forzare.";
+  if(recentStrain>=15&&last<67)txt+=" Hai accumulato strain alto negli ultimi giorni.";
+  return{level,rec:last,txt};}
+
+function racePreds(){const v=DATA.cur.vo2max;if(!v)return null;const fr={"5 km":[5000,0.94],"10 km":[10000,0.89],"Mezza":[21097,0.83]};
+  const t={};for(const[k,[dist,f]]of Object.entries(fr)){const vel=(f*v-3.5)/0.2;t[k]=vel>0?dist/vel:null;}
+  const tr=trendOf("vo2max");return{t,proj:tr!=null?v+tr:null,proj5k:(tr!=null&&v+tr>0)?5000/(((0.94*(v+tr))-3.5)/0.2):null};}
+
+function twins(){const ks=["vo2max","rhr","hrv","sleep"];const you=ks.map(k=>DATA.cur[k]!=null?normUp(k,DATA.cur[k]):null);
+  return ATHLETES.map((a,i)=>{const diffs=[];ks.forEach((key,j)=>{if(you[j]!=null)diffs.push(Math.abs(you[j]-normUp(key,a[key])));});
+    return{a,i,match:Math.max(0,Math.round(100-(avg(diffs)||100)))};}).sort((x,y)=>y.match-x.match);}
+
+function insights(){const out=[],mp=DATA.maps,se=DATA.ser;
+  const rc=se.recovery,hv=se.hrv,rr=se.rhr;
+  if(rc.length>=8&&hv.length===rc.length){const md=median(rc);const hi=[],lo=[],hiR=[],loR=[];
+    for(let i=0;i<rc.length;i++){(rc[i]>=md?hi:lo).push(hv[i]);(rc[i]>=md?hiR:loR).push(rr[i]);}
+    if(hi.length&&lo.length)out.push(`Nelle tue giornate a <b>recovery alto</b> l'HRV media è <b>${fmt(avg(hi))} ms</b> e la FC a riposo <b>${fmt(avg(hiR))} bpm</b>; nelle giornate basse ${fmt(avg(lo))} ms / ${fmt(avg(loR))} bpm.`);}
+  const p1=[];Object.keys(mp.recMap).forEach(d=>{if(mp.sleepMap[d]&&mp.sleepMap[d].hrs!=null)p1.push({h:mp.sleepMap[d].hrs,r:mp.recMap[d].rec});});
+  if(p1.length>=8){const md=median(p1.map(x=>x.h));const g=p1.filter(x=>x.h>=md).map(x=>x.r),b=p1.filter(x=>x.h<md).map(x=>x.r);
+    if(g.length&&b.length){const df=avg(g)-avg(b);out.push(`Quando dormi di più (≥${fmt(md,1)} h) il tuo recovery medio è <b>${fmt(avg(g))}%</b>, contro ${fmt(avg(b))}% nelle notti più corte${df>3?` — <b>+${fmt(df)} punti</b> di prontezza.`:"."}`);}}
+  const p2=[];Object.keys(mp.recMap).forEach(d=>{const pv=mp.strainMap[addDays(d,-1)];if(pv!=null)p2.push({s:pv,r:mp.recMap[d].rec});});
+  if(p2.length>=8){const md=median(p2.map(x=>x.s));const hi=p2.filter(x=>x.s>=md).map(x=>x.r),lo=p2.filter(x=>x.s<md).map(x=>x.r);
+    if(hi.length&&lo.length){const df=avg(lo)-avg(hi);if(Math.abs(df)>2)out.push(`Dopo le giornate di <b>strain alto</b> il tuo recovery il giorno seguente è <b>${fmt(avg(hi))}%</b>, contro ${fmt(avg(lo))}% dopo giornate leggere.`);}}
+  const trH=trendOf("hrv");if(trH!=null&&Math.abs(trH)>=3)out.push(`Nel periodo la tua HRV è ${trH>0?"<b>in crescita</b>":"in calo"} (${trH>0?"+":""}${fmt(trH)} ms): ${trH>0?"segno di adattamento positivo.":"tieni d'occhio recupero e sonno."}`);
+  return out;}
+
+/* ==================== VIEWS ==================== */
+function shell(i){return `<div class="wrap">${i}</div>`;}
+function render(h){CHARTS.forEach(c=>{try{c.destroy()}catch(e){}});CHARTS=[];app.innerHTML=h;}
+function loadingView(){return shell(`<header class="top"><div class="brand"><span class="dot"></span>Whoop<b>AI</b></div></header><div class="center"><div class="spin"></div><p class="sub">Sto leggendo e analizzando i tuoi dati…</p></div>`);}
+function connectView(err){return shell(`
+  <header class="top"><div class="brand"><span class="dot"></span>Whoop<b>AI</b></div><button class="iconbtn" onclick="openSettings()">⚙️</button></header>
+  <h1>Il tuo profilo da atleta</h1><p class="sub">Collega WHOOP: analisi completa di ogni statistica, readiness, previsioni e confronto con atleti pro e media mondiale.</p>
+  ${err?`<div class="card" style="border-color:var(--bad)"><p class="sub" style="margin:0;color:var(--bad)">${err}</p></div>`:""}
+  <div class="card"><h1 style="font-size:16px;margin:0 0 4px">Connetti l'account</h1><p class="sub" style="margin:0 0 14px">Serve un'app sul WHOOP Developer Dashboard (Client ID + redirect a questo indirizzo).</p>
+    <button class="primary" onclick="login()">Connetti WHOOP</button><button class="ghost" onclick="openSettings()">Impostazioni / Client ID</button>
+    <details><summary>Ho già un access token</summary><label>Access token</label><input id="manualTok" placeholder="incolla access_token" /><button class="ghost" onclick="useManual()">Usa token</button></details></div>
+  <p class="foot">I dati restano sul tuo dispositivo. Benchmark indicativi, non un dispositivo medico.</p>`);}
+function settingsView(){const c=cfg();return shell(`
+  <header class="top"><div class="brand"><span class="dot"></span>Impostazioni</div><button class="iconbtn" onclick="route()">✕</button></header>
+  <div class="card"><h1 style="font-size:16px;margin:0 0 4px">Credenziali WHOOP</h1><p class="sub" style="margin:0 0 8px">Il Client Secret NON va qui: va nella variabile del proxy (Vercel).</p>
+    <label>Client ID</label><input id="s_clientId" value="${c.clientId}" placeholder="a1b2c3d4-..." />
+    <label>URL del proxy (vuoto se su Vercel/stesso dominio)</label><input id="s_proxy" value="${c.proxyBase}" placeholder="https://mia-app.vercel.app" />
+    <label>Redirect URI da registrare in WHOOP</label><input value="${redirectUri()}" readonly onclick="this.select()" /></div>
+  <div class="card"><h1 style="font-size:16px;margin:0 0 4px">Profilo (confronto mondiale + previsioni + dieta)</h1>
+    <div class="row"><div><label>Età</label><input id="s_age" type="number" min="10" max="99" value="${c.age??""}" placeholder="17" /></div>
+    <div><label>Sesso</label><select id="s_sex"><option value="M" ${c.sex==="M"?"selected":""}>Maschio</option><option value="F" ${c.sex==="F"?"selected":""}>Femmina</option></select></div></div>
+    <div class="row"><div><label>Peso kg (opz.)</label><input id="s_w" type="number" min="30" max="200" value="${c.wOv??""}" placeholder="da WHOOP" /></div>
+    <div><label>Altezza cm (opz.)</label><input id="s_h" type="number" min="120" max="230" value="${c.hOv??""}" placeholder="da WHOOP" /></div></div>
+    <label>Obiettivo dieta</label><select id="s_goal"><option value="mant" ${c.goal==="mant"?"selected":""}>Mantenimento</option><option value="massa" ${c.goal==="massa"?"selected":""}>Massa / crescita</option><option value="defi" ${c.goal==="defi"?"selected":""}>Definizione / dimagrimento</option></select></div>
+  <button class="primary" onclick="saveSettings()">Salva</button><button class="ghost" onclick="logout()">Disconnetti / cancella dati</button>`);}
+
+function heroCard(){const s=overallScore();const dash=2*Math.PI*46;const off=dash*(1-Math.min(s,100)/100);const wp=worldPct("vo2max",DATA.cur.vo2max);
+  const world=wp!=null?`La tua VO₂max ti colloca intorno al <b>${ord(wp)} percentile mondiale</b> per ${cfg().sex==="F"?"una donna":"un uomo"} di ${cfg().age} anni.`:`Aggiungi <b>età e sesso</b> nelle impostazioni per il confronto con la media mondiale e le previsioni.`;
+  return `<div class="card hero fade"><div class="glow"></div><div class="hero-in">
+    <svg class="ring" viewBox="0 0 108 108"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e6a8"/><stop offset="1" stop-color="#28c0ff"/></linearGradient></defs>
+    <circle cx="54" cy="54" r="46" fill="none" stroke="var(--card2)" stroke-width="9"/><circle cx="54" cy="54" r="46" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${off}" transform="rotate(-90 54 54)"/>
+    <text x="54" y="60" text-anchor="middle" fill="var(--txt)" font-size="30" font-weight="800">${s}</text></svg>
+    <div><div class="lbl">PROFILO ATLETICO</div><div class="val">${scoreLabel(s)}</div><div class="desc">élite generale · ${RANGES[DATA.range].lab}</div></div></div><p>${world}</p></div>`;}
+
+function readinessCard(){const r=readiness();if(!r)return "";const cls=r.level==="g"?"tg":r.level==="y"?"ty":"tr";const em=r.level==="g"?"✓":r.level==="y"?"~":"!";
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">Readiness di domani</div>
+    <div class="traffic"><div class="tlight ${cls}">${em}</div><div><div style="font-weight:800;font-size:16px">Recovery attuale ${fmt(r.rec)}%</div><div class="ana" style="margin-top:4px">${r.txt}</div></div></div></div>`;}
+
+function metricSection(m){const val=DATA.cur[m.key];const tr=trendOf(m.key);const dec=m.key==="strain"?1:0;
+  let chip=`<span class="trend flat">— nel periodo</span>`;
+  if(tr!=null){const good=(m.dir==="up"&&tr>0)||(m.dir==="down"&&tr<0);chip=`<span class="trend ${good?"good":"warn"}">${tr>0?"▲":"▼"} ${fmt(Math.abs(tr),dec)} ${good?"meglio":"peggio"}</span>`;}
+  const wm=worldMedian(m.key),wp=worldPct(m.key,val),[mn,mx]=SCALE[m.key];
+  const youMk=val!=null?`<div class="mk you" style="left:${clampPct(val,mn,mx)}%;background:${m.hex};color:${m.hex}"></div>`:"";
+  const wMk=wm!=null?`<div class="mk" style="left:${clampPct(wm,mn,mx)}%;background:var(--world)"></div>`:"";
+  const leg=[`<span><i style="background:${m.hex}"></i>Tu ${fmt(val,dec)}</span>`];if(wm!=null)leg.push(`<span><i style="background:var(--world)"></i>Media mondo ${fmt(wm,0)}</span>`);
+  const pctB=(m.world&&wp!=null)?`<div class="pctwrap"><div class="kv">Percentile mondiale (${cfg().sex==="F"?"donne":"uomini"} ${cfg().age} anni): <b style="color:${m.hex}">${ord(wp)}</b> — meglio del ${wp}%</div><div class="pctbar"><div class="p" style="width:${wp}%;background:${m.hex}"></div></div></div>`:"";
+  return `<div class="card msec fade"><div class="mhead"><div class="mico" style="background:${m.hex}22;color:${m.hex}">${m.icon}</div>
+      <div><div class="mtitle">${m.name}</div><div class="munit">${m.unit||"scala 0–21"}</div></div>
+      <div class="mval"><div class="n">${fmt(val,dec)} <small>${m.unit}</small></div>${chip}</div></div>
+    <div class="spark"><canvas id="sp_${m.key}"></canvas></div>
+    <div class="sec-lbl">Cos'è</div><div class="desc">${m.desc}</div>
+    <div class="sec-lbl">La tua analisi</div><div class="ana">${analyze(m.key)}</div>
+    <div class="sec-lbl">Confronto</div><div class="bar">${wMk}${youMk}</div><div class="scale"><span>${mn}</span><span>${mx}</span></div><div class="legend">${leg.join("")}</div>${pctB}</div>`;}
+
+function analyze(key){const val=DATA.cur[key],ex=DATA.ex,tr=trendOf(key),wp=worldPct(key,val);
+  const t=tr==null?"":` Andamento nel periodo ${((M[key]&&M[key].dir==="up")&&tr>0)||((M[key]&&M[key].dir==="down")&&tr<0)?"<b>in miglioramento</b>":"in leggero calo"} (${tr>0?"+":""}${fmt(tr,key==="strain"?1:0)}).`;
+  if(key==="vo2max")return `VO₂max stimata <b>${fmt(val)} ml/kg/min</b> (da FC max ${fmt(ex.maxHR)} e FC riposo ${fmt(DATA.cur.rhr)}).${wp!=null?` Sei al ${ord(wp)} percentile mondiale.`:""}${t}`;
+  if(key==="rhr")return `FC a riposo media <b>${fmt(val)} bpm</b> (minima ${fmt(ex.rhrMin)}).${wp!=null?` Meglio del ${wp}% dei coetanei.`:""} Più scende, più il cuore è efficiente.${t}`;
+  if(key==="hrv")return `HRV media <b>${fmt(val)} ms</b> (picco ${fmt(ex.hrvMax)}).${wp!=null?` ${ord(wp)} percentile mondiale.`:""} Alta = buon recupero e tono parasimpatico.${t}`;
+  if(key==="strain")return `Strain medio giornaliero <b>${fmt(val,1)}</b>. ${val<8?"Carico basso: c'è margine per allenarti di più se il recupero lo consente.":val<15?"Carico moderato e sostenibile.":"Carico alto: assicurati che il recovery resti verde."}${t}`;
+  return "";}
+
+function recoverySection(){const ex=DATA.ex,val=DATA.cur.recovery,tr=trendOf("recovery");
+  let chip=`<span class="trend flat">— nel periodo</span>`;if(tr!=null){const good=tr>0;chip=`<span class="trend ${good?"good":"warn"}">${tr>0?"▲":"▼"} ${fmt(Math.abs(tr))} ${good?"meglio":"peggio"}</span>`;}
+  const sub=[["Recovery",fmt(val),"%"],["HRV",fmt(DATA.cur.hrv),"ms"],["FC a riposo",fmt(DATA.cur.rhr),"bpm"],["SpO₂",fmt(ex.spo2),"%"],["Temp. cutanea",fmt(ex.skin,1),"°C"],["Freq. respiratoria",fmt(ex.resp,1),"/min"]];
+  return `<div class="card msec fade"><div class="mhead"><div class="mico" style="background:#3ce29a22;color:var(--rec)">🔋</div>
+      <div><div class="mtitle">Recovery</div><div class="munit">prontezza giornaliera</div></div>
+      <div class="mval"><div class="n">${fmt(val)} <small>%</small></div>${chip}</div></div>
+    <div class="spark"><canvas id="sp_recovery"></canvas></div>
+    <div class="sec-lbl">Cos'è</div><div class="desc">Il punteggio WHOOP di prontezza, da HRV, FC a riposo, SpO₂, temperatura cutanea e sonno. Verde ≥67%, giallo 34–66%, rosso &lt;34%.</div>
+    <div class="sec-lbl">La tua analisi</div><div class="ana">Recovery medio <b>${fmt(val)}%</b> nel periodo: ${ex.greenDays} giorni verdi, ${ex.yellowDays} gialli, ${ex.redDays} rossi. ${val>=67?"Ottima prontezza media, reggi bene il carico.":val>=45?"Prontezza discreta: cura sonno e giorni facili.":"Prontezza bassa: probabile carico troppo alto o recupero scarso."}</div>
+    <div class="sec-lbl">Tutte le sottocategorie</div><div class="subgrid">${sub.map(([l,n,u])=>`<div class="substat"><div class="n">${n} <small>${u}</small></div><div class="l">${l}</div></div>`).join("")}</div></div>`;}
+
+function sleepSection(){const ex=DATA.ex,val=DATA.cur.sleep,tr=trendOf("sleep");
+  let chip=`<span class="trend flat">— nel periodo</span>`;if(tr!=null){const good=tr>0;chip=`<span class="trend ${good?"good":"warn"}">${tr>0?"▲":"▼"} ${fmt(Math.abs(tr))} ${good?"meglio":"peggio"}</span>`;}
+  const sub=[["Performance",fmt(val),"%"],["Efficienza",fmt(ex.sleepEff),"%"],["Consistenza",fmt(ex.sleepCons),"%"],["Ore dormite",fmt(ex.sleepHrs,1),"h"],["Ore necessarie",fmt(ex.hoursNeeded,1),"h"],["Tempo a letto",fmt(ex.inBed,1),"h"],["REM",fmt(ex.remPct),"%"],["Sonno profondo",fmt(ex.swsPct),"%"],["Sonno leggero",fmt(ex.lightPct),"%"],["Sveglio",fmt(ex.awakeMin),"min"],["Disturbi",fmt(ex.disturb),"n"],["Cicli di sonno",fmt(ex.cycles),"n"]];
+  const debt=(ex.sleepHrs!=null&&ex.hoursNeeded!=null)?ex.hoursNeeded-ex.sleepHrs:null;
+  return `<div class="card msec fade"><div class="mhead"><div class="mico" style="background:#28c0ff22;color:var(--slp)">😴</div>
+      <div><div class="mtitle">Sonno</div><div class="munit">qualità e struttura</div></div>
+      <div class="mval"><div class="n">${fmt(val)} <small>%</small></div>${chip}</div></div>
+    <div class="spark"><canvas id="sp_sleep"></canvas></div>
+    <div class="sec-lbl">Cos'è</div><div class="desc">Quanto del sonno necessario hai ottenuto e com'è strutturato (REM, profondo, leggero). È dove avvengono recupero fisico e consolidamento.</div>
+    <div class="sec-lbl">La tua analisi</div><div class="ana">Qualità media <b>${fmt(val)}%</b>, ~${fmt(ex.sleepHrs,1)} h dormite su ${fmt(ex.hoursNeeded,1)} h necessarie${debt!=null?` (${debt>0.2?`<b>debito di ${fmt(debt,1)} h</b>`:"copri il fabbisogno 👍"})`:""}. Efficienza ${fmt(ex.sleepEff)}%, REM ${fmt(ex.remPct)}%, profondo ${fmt(ex.swsPct)}%, ${fmt(ex.disturb)} disturbi a notte. ${val>=85?"Sei nella zona ottimale.":"Puntare a 8h costanti alzerebbe recupero e prestazione."}</div>
+    <div class="sec-lbl">Tutte le sottocategorie</div><div class="subgrid">${sub.map(([l,n,u])=>`<div class="substat"><div class="n">${n} <small>${u}</small></div><div class="l">${l}</div></div>`).join("")}</div></div>`;}
+
+function insightsCard(){const ins=insights();if(!ins.length)return "";
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">✦ Insight automatici sui tuoi dati</div>${ins.map(t=>`<div class="insight"><span class="i">💡</span><span>${t}</span></div>`).join("")}</div>`;}
+
+function predCard(){const r=racePreds();if(!r)return "";const wp=DATA.cur.vo2max;
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">Previsione performance (stima)</div>
+    <div class="ana" style="margin-bottom:6px">In base alla tua VO₂max stimata (~${fmt(wp)}), ecco i tempi indicativi che potresti tenere in gara:</div>
+    <div class="pred">${Object.entries(r.t).map(([k,v])=>`<div class="p"><div class="t">${fmtTime(v)}</div><div class="d">${k}</div></div>`).join("")}</div>
+    ${r.proj!=null?`<div class="ana" style="margin-top:12px">Se mantieni il trend attuale, tra ~3 mesi la VO₂max potrebbe arrivare a <b>${fmt(r.proj)}</b>${r.proj5k?` e il 5 km a <b>${fmtTime(r.proj5k)}</b>`:""}.</div>`:""}
+    <div class="desc" style="margin-top:8px">Stime da modello fisiologico (FC max/FC riposo + equazione ACSM), non misurazioni da gara.</div></div>`;}
+
+function proSection(){const tw=twins();const best=tw[0];if(SELPRO==null)SELPRO=best.i;
+  const matchBars=tw.slice(0,7).map(x=>`<div class="mrow"><div class="lab">${x.a.emoji} ${x.a.short}</div><div class="track"><i style="width:${x.match}%"></i></div><div class="pc">${x.match}%</div></div>`).join("");
+  // selettore raggruppato per sport
+  const bySport={};ATHLETES.forEach((a,i)=>{(bySport[a.sport]=bySport[a.sport]||[]).push([a,i]);});
+  const opts=Object.entries(bySport).map(([s,arr])=>`<optgroup label="${s}">${arr.map(([a,i])=>`<option value="${i}" ${i===SELPRO?"selected":""}>${a.name}</option>`).join("")}</optgroup>`).join("");
+  return `<div class="divh">Confronto con gli atleti (${ATHLETES.length})</div>
+    <div class="card fade"><div class="sec-lbl" style="margin-top:0">🧬 Il tuo gemello atletico</div>
+      <div class="twin"><div class="av">${best.a.emoji}</div><div><div class="nm">${best.a.name}</div><div class="mt">${best.match}% di somiglianza · ${best.a.sport}</div></div></div>
+      ${matchBars}<div class="desc" style="margin-top:10px">Su ${ATHLETES.length} atleti di ogni sport. Somiglianza da VO₂max, FC a riposo, HRV e sonno normalizzati.</div></div>
+    <div class="card fade"><div class="sec-lbl" style="margin-top:0">Scegli un atleta da confrontare</div>
+      <select onchange="setPro(this.value)">${opts}</select>
+      <div id="procmp">${procmpHTML(SELPRO)}</div></div>`;}
+
+function procmpHTML(i){const a=ATHLETES[i];const keys=["vo2max","rhr","hrv","sleep","strain"];
+  const rows=keys.map(k=>{const dec=k==="strain"?1:0;const yv=DATA.cur[k],pv=a[k];let d="";
+    if(yv!=null){const dir=M[k]?M[k].dir:(k==="rhr"?"down":"up");const better=dir==="up"?yv>=pv:yv<=pv;d=`<td class="${better?"":""}" style="color:${better?"var(--good)":"var(--mut)"}">${better?"◉":"▲"} ${fmt(Math.abs(yv-pv),dec)}</td>`;}
+    return `<tr><td>${M[k]?M[k].name:(k==="sleep"?"Sonno":k)}</td><td class="me">${fmt(yv,dec)}</td><td>${fmt(pv,dec)}</td>${d}</tr>`;}).join("");
+  return `<div class="twin" style="margin-top:14px"><div class="av">${a.emoji}</div><div><div class="nm">${a.name}</div><div class="mt">${a.sport}</div></div></div>
+    <canvas id="radar" height="290" style="margin-top:6px"></canvas>
+    <table style="margin-top:8px"><tr><th>Metrica</th><th>Tu</th><th>${a.short}</th><th>Δ</th></tr>${rows}</table>
+    <div class="desc" style="margin-top:8px">Valori atleta indicativi/stimati. ◉ = sei al suo livello o meglio.</div>`;}
+
+function activitySection(){const a=DATA.act;if(!a||!a.n)return "";const sports=Object.entries(a.bySport).sort((x,y)=>y[1]-x[1]);
+  const zTot=sum(a.zones)||1;const zc=["#3a4150","#28c0ff","#00e6a8","#ffd23f","#ff9f1c","#ff5a6e"];
+  return `<div class="divh">Attività & allenamenti</div><div class="card fade">
+    <div class="stats"><div class="stat"><div class="n">${a.n}</div><div class="l">allenamenti</div></div>
+      <div class="stat"><div class="n">${fmt(a.dist/1000,1)} <small>km</small></div><div class="l">distanza totale</div></div>
+      <div class="stat"><div class="n">${fmt(a.kcal,0)} <small>kcal</small></div><div class="l">energia spesa</div></div>
+      <div class="stat"><div class="n">${fmt(a.avgStrain,1)}</div><div class="l">strain medio/attività</div></div></div>
+    <div class="sec-lbl">Tempo nelle zone di FC</div><div class="zones">${a.zones.map((z,i)=>`<span style="flex:${z/zTot};background:${zc[i]}"></span>`).join("")}</div>
+    <div class="legend"><span><i style="background:#28c0ff"></i>Z1</span><span><i style="background:#00e6a8"></i>Z2</span><span><i style="background:#ffd23f"></i>Z3</span><span><i style="background:#ff9f1c"></i>Z4</span><span><i style="background:#ff5a6e"></i>Z5</span></div>
+    ${sports.length?`<div class="sec-lbl">Per sport</div><div class="desc">${sports.map(([s,n])=>`${s} ×${n}`).join(" · ")}</div>`:""}
+    ${DATA.workouts.length?`<div class="sec-lbl">Ultimi</div>${DATA.workouts.map(w=>{const d=new Date(w.start).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});const km=w.score.distance_meter?(w.score.distance_meter/1000).toFixed(1)+" km · ":"";return `<div class="wk"><div><div class="n">${w.sport_name||"attività"}</div><div class="d">${d} · ${km}FC media ${w.score.average_heart_rate||"–"}</div></div><div class="s">${(w.score.strain||0).toFixed(1)}</div></div>`;}).join("")}`:""}</div>`;}
+
+function rangeBar(){const c=cfg();return `<div class="ranges">${Object.entries(RANGES).map(([k,v])=>`<button class="${c.range===k?"on":""}" onclick="setRange('${k}')">${v.lab}</button>`).join("")}</div>`;}
+
+/* ---- ETÀ FISIOLOGICA ---- */
+function fitnessAge(){const c=cfg();if(c.age==null||DATA.cur.vo2max==null)return null;let best=12,bd=1e9;
+  for(let a=12;a<=85;a++){const d=Math.abs(vo2Median(a,c.sex)-DATA.cur.vo2max);if(d<bd){bd=d;best=a;}}return best;}
+function fitnessAgeCard(){const fa=fitnessAge();if(fa==null)return "";const c=cfg();const diff=c.age-fa;
+  const good=diff>=0;const txt=diff===0?"esattamente in linea con la tua età anagrafica.":good?`il tuo corpo rende come quello di un ${fa===12?"≤12":fa}enne allenato: <b>${diff} anni più giovane</b> della tua età reale.`:`la tua VO₂max è sotto la media dei tuoi coetanei: come un ${fa}enne. C'è margine di crescita.`;
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">🧬 Età fisiologica (fitness age)</div>
+    <div class="traffic"><div style="font-size:44px;font-weight:800;color:${good?"var(--good)":"var(--warn)"};flex:0 0 auto">${fa===12?"≤12":fa}<span style="font-size:16px;color:var(--mut)"> anni</span></div>
+    <div class="ana">Hai ${c.age} anni ma, per capacità aerobica, ${txt}</div></div></div>`;}
+
+/* ---- VS TE STESSO ---- */
+function vsSelfCard(){const p=DATA.prev;if(!p)return "";const keys=["vo2max","rhr","hrv","recovery","sleep","strain"];const nm={vo2max:"VO₂max",rhr:"FC riposo",hrv:"HRV",recovery:"Recovery",sleep:"Sonno",strain:"Strain"};
+  const rows=keys.map(k=>{const cur=DATA.cur[k],pr=p[k];if(cur==null||pr==null)return "";const dec=k==="strain"?1:0;const d=cur-pr;
+    const dir=k==="rhr"?"down":"up";const better=dir==="up"?d>=0:d<=0;
+    return `<div class="substat"><div class="n">${fmt(cur,dec)} <small class="delta ${better?"up":"dn"}">${d>0?"+":""}${fmt(d,dec)}</small></div><div class="l">${nm[k]} · prima ${fmt(pr,dec)}</div></div>`;}).join("");
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">📊 Vs te stesso — ${RANGES[DATA.range].lab} vs periodo precedente</div>
+    <div class="subgrid">${rows}</div><div class="desc" style="margin-top:8px">Verde = migliorato rispetto al periodo precedente di pari durata.</div></div>`;}
+
+/* ---- GAMIFICATION ---- */
+function gamifyCard(){const ex=DATA.ex;const badges=[];
+  if(ex.streak>=3)badges.push(["🔥",`${ex.streak} giorni verdi di fila`]);
+  if(DATA.cur.sleep>=85)badges.push(["😴","Sonno da campione (≥85%)"]);
+  const wv=worldPct("vo2max",DATA.cur.vo2max);if(wv!=null&&wv>=80)badges.push(["🫀","VO₂max top 20% mondiale"]);
+  const wh=worldPct("hrv",DATA.cur.hrv);if(wh!=null&&wh>=80)badges.push(["📈","HRV d'élite"]);
+  if(ex.nDays&&ex.greenDays>=ex.nDays*0.6)badges.push(["✅","Maggioranza giorni verdi"]);
+  if(overallScore()>=82)badges.push(["🏆","Profilo molto competitivo"]);
+  if(!badges.length)badges.push(["🌱","Continua così: i badge arrivano coi progressi"]);
+  const last7=DATA.ser.recovery.slice(-7);const g7=last7.filter(v=>v>=67).length;
+  const s7=DATA.ser.sleep.slice(-7).filter(v=>v>=85).length;
+  const goal=(lab,val,tot,col)=>`<div style="margin-top:10px"><div class="kv" style="display:flex;justify-content:space-between"><span>${lab}</span><b>${val}/${tot}</b></div><div class="pctbar"><div class="p" style="width:${Math.min(100,val/tot*100)}%;background:${col}"></div></div></div>`;
+  return `<div class="card fade"><div class="sec-lbl" style="margin-top:0">🎯 Obiettivi & badge</div>
+    ${goal("Giorni verdi (ultimi 7)",g7,7,"var(--good)")}${goal("Notti di buon sonno ≥85% (ultimi 7)",s7,7,"var(--slp)")}
+    <div class="sec-lbl">Badge sbloccati</div><div>${badges.map(([e,t])=>`<span class="food">${e} ${t}</span>`).join("")}</div></div>`;}
+
+/* ---- DIETA ---- */
+function dietSection(){const c=cfg(),ex=DATA.ex;const w=c.wOv||ex.weight||null;const h=c.hOv||(ex.height?ex.height*100:null);
+  if(!w||!h||c.age==null)return `<div class="divh">Dieta & energia</div><div class="card nudge fade"><b>Attiva la sezione dieta</b><p class="sub" style="margin:6px 0 10px">Aggiungi età, peso e altezza nelle impostazioni.</p><button class="ghost" onclick="openSettings()">Apri impostazioni</button></div>`;
+  const bmr=c.sex==="F"?10*w+6.25*h-5*c.age-161:10*w+6.25*h-5*c.age+5;
+  const tdee=ex.dayKcal&&ex.dayKcal>bmr?ex.dayKcal:bmr*1.55;
+  const gf=c.goal==="massa"?1.12:c.goal==="defi"?0.82:1.0;const target=tdee*gf;
+  const prot=Math.round((c.goal==="defi"?2.2:2.0)*w),fat=Math.round(1.0*w),carbs=Math.round(Math.max(0,(target-4*prot-9*fat)/4));
+  const water=(w*0.035+(DATA.cur.strain||0)*0.06);
+  const goalName={mant:"Mantenimento",massa:"Massa",defi:"Definizione"}[c.goal];
+  const foods=["🐟 Pesce grasso (omega-3)","🥬 Verdure a foglia (magnesio)","🍒 Ciliegie/succo (sonno)","🍌 Banane (potassio)","🥚 Uova e proteine magre","🍚 Carboidrati integrali","🫐 Frutti di bosco (antiossidanti)","🥛 Yogurt/kefir","💧 Sali minerali post-sudata"];
+  const tip=DATA.cur.hrv!=null&&worldPct("hrv",DATA.cur.hrv)!=null&&worldPct("hrv",DATA.cur.hrv)<40?"La tua HRV è migliorabile: punta su omega-3, magnesio e idratazione costante.":DATA.cur.sleep<80?"Sonno da migliorare: evita caffeina dopo le 15 e prova ciliegie/magnesio la sera.":"Buon quadro: mantieni proteine a ogni pasto e carboidrati intorno agli allenamenti.";
+  return `<div class="divh">Dieta & energia</div>
+    <div class="card fade"><div class="sec-lbl" style="margin-top:0">🔥 Fabbisogno calorico — ${goalName}</div>
+      <div class="stats"><div class="stat"><div class="n">${fmt(bmr,0)} <small>kcal</small></div><div class="l">metabolismo basale</div></div>
+        <div class="stat"><div class="n">${fmt(tdee,0)} <small>kcal</small></div><div class="l">spesa giornaliera${ex.dayKcal?" (da WHOOP)":""}</div></div></div>
+      <div class="stat" style="margin-top:12px;text-align:center"><div class="n" style="font-size:28px;color:var(--acc)">${fmt(target,0)} <small>kcal/giorno</small></div><div class="l">obiettivo per ${goalName.toLowerCase()}</div></div>
+      <div class="macros"><div class="macro"><div class="n">${prot}g</div><div class="l">Proteine</div></div><div class="macro"><div class="n">${carbs}g</div><div class="l">Carboidrati</div></div><div class="macro"><div class="n">${fat}g</div><div class="l">Grassi</div></div></div>
+      <div class="desc" style="margin-top:8px">Stime da equazione Mifflin-St Jeor + spesa energetica WHOOP. Indicative, non un piano medico.</div></div>
+    <div class="card fade"><div class="sec-lbl" style="margin-top:0">💧 Idratazione</div>
+      <div class="stat" style="text-align:center"><div class="n" style="font-size:26px;color:var(--slp)">${fmt(water,1)} <small>litri/giorno</small></div><div class="l">più acqua nei giorni di strain alto</div></div></div>
+    <div class="card fade"><div class="sec-lbl" style="margin-top:0">🥗 Cibi per il recupero</div>
+      <div class="ana" style="margin-bottom:8px">${tip}</div><div>${foods.map(f=>`<span class="food">${f}</span>`).join("")}</div></div>`;}
+
+/* ---- SCHEDA ALLENAMENTO ---- */
+const DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const GEMO={Petto:"🫸",Schiena:"🔙",Gambe:"🦵",Spalle:"🙆",Braccia:"💪",Core:"🧘",Cardio:"🏃",Funzionale:"⚡",Mobilità:"🤸"};
+const EXGROUPS=["Petto","Schiena","Gambe","Spalle","Braccia","Core","Cardio","Funzionale","Mobilità"];
+function getPlan(){return LS.get("cfg_plan",{});}
+function savePlan(p){LS.set("cfg_plan",p);}
+function planOptions(){return EXGROUPS.map(g=>`<optgroup label="${g}">${EXDB.filter(x=>x.g===g).map(x=>`<option>${x.n}</option>`).join("")}</optgroup>`).join("");}
+function planSection(){const p=getPlan();const tot=Object.values(p).reduce((a,b)=>a+(b?b.length:0),0);const rec=DATA&&DATA.cur?DATA.cur.recovery:null;
+  return `<div class="divh">Scheda della settimana</div>
+  <div class="card fade"><div class="sec-lbl" style="margin-top:0">🗓️ Il tuo piano — ${rec!=null?`strutturato sul tuo recupero (${fmt(rec)}%)`:"personalizzabile"}</div>
+    <div class="desc" style="margin-bottom:10px">Per ogni giorno vedi gli esercizi con immagine e quante volte farli (serie×ripetizioni). Modifica liberamente: aggiungi dalla libreria (${EXDB.length} esercizi) o rigenera dai tuoi dati.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="ghost" style="margin:0" onclick="planAuto()">⚡ Rigenera dai miei dati</button><button class="ghost" style="margin:0" onclick="planClearAll()">🗑️ Svuota</button></div>
+    <div id="plancont">${planBoard()}</div></div>`;}
+function planBoard(){const p=getPlan();return `<div class="plan">${DAYS.map(d=>{const items=p[d]||[];
+  return `<div class="day"><div class="dn"><span>${d}</span><span style="color:var(--mut);font-weight:600">${items.length?items.length+" esercizi":"riposo"}</span></div>
+    ${items.map((it,i)=>`<div class="exrow">${exImgMini(exByName(it.n),"im2")}<div style="flex:1"><div style="font-weight:700;font-size:13px">${it.n}</div>${it.s?`<div style="font-size:11px;color:var(--acc)">${it.s}</div>`:`<div style="font-size:11px;color:var(--mut)">imposta serie/durata</div>`}</div><span style="color:var(--mut);cursor:pointer;font-weight:800;padding:4px" onclick="planRemove('${d}',${i})">×</span></div>`).join("")||`<div class="desc" style="padding:4px 0">Giorno di riposo o recupero attivo.</div>`}
+    <div class="addbar"><select id="ex_${d}">${planOptions()}</select><input id="st_${d}" placeholder="3×10 / 30min" /><button onclick="planAdd('${d}')">+</button></div></div>`;}).join("")}</div>`;}
+function planRefresh(){const c=document.getElementById("plancont");if(c)c.innerHTML=planBoard();}
+function planAdd(d){const p=getPlan();const n=document.getElementById("ex_"+d).value;const s=document.getElementById("st_"+d).value.trim();(p[d]=p[d]||[]).push({n,s});savePlan(p);planRefresh();}
+function planRemove(d,i){const p=getPlan();if(p[d]){p[d].splice(i,1);savePlan(p);planRefresh();}}
+function planClearAll(){savePlan({});planRefresh();toast("Scheda svuotata");}
+function planTemplate(){const rec=(DATA&&DATA.cur&&DATA.cur.recovery!=null)?DATA.cur.recovery:60;const hard=rec>=67;
+  return hard?{Lun:[["Corsa","intervalli 6×3min"]],Mar:[["Squat bilanciere","4×6"],["Panca piana bilanciere","4×8"],["Rematore manubri","4×10"]],Mer:[["Corsa","40min Z2"]],Gio:[["Stacco da terra","4×5"],["Trazioni","4×8"],["Military press","3×10"]],Ven:[["Bici / cyclette","45min"]],Sab:[["Squat bilanciere","5×5"],["Affondi","3×12"],["Plank","3×45s"]],Dom:[["Stretch femorali 90/90","10min"]]}
+    :{Lun:[["Corsa","30min Z2"]],Mar:[["Stretch quadricipiti","mobilità 15min"]],Mer:[["Bici / cyclette","45min facile"]],Gio:[["Piegamenti (push-up)","3×12"],["Plank","3×40s"]],Ven:[["Camminata veloce","40min"]],Sab:[["Crunch","3×15"],["Alzate gambe appeso","3×10"]],Dom:[]};}
+function planAutoSilent(){const tpl=planTemplate();const p={};DAYS.forEach(d=>p[d]=(tpl[d]||[]).map(([n,s])=>({n,s})));savePlan(p);}
+function planAuto(){planAutoSilent();planRefresh();const hard=(DATA&&DATA.cur&&DATA.cur.recovery>=67);toast(hard?"Piano intenso generato dai tuoi dati":"Piano soft generato dai tuoi dati");}
+
+/* ---- COACH AI ---- */
+let COACHMSGS=[];
+function coachContext(){const c=cfg(),cu=DATA.cur,ex=DATA.ex;const wp=k=>{const v=worldPct(k,cu[k]);return v!=null?v+"° perc":"n/d";};
+  return `Atleta: età ${c.age??"?"}, sesso ${c.sex}. Medie periodo ${RANGES[DATA.range].lab}: VO2max stimata ${fmt(cu.vo2max)} (${wp("vo2max")}), FC riposo ${fmt(cu.rhr)} bpm (${wp("rhr")}), HRV ${fmt(cu.hrv)} ms (${wp("hrv")}), recovery ${fmt(cu.recovery)}%, sonno ${fmt(cu.sleep)}% ~${fmt(ex.sleepHrs,1)}h (REM ${fmt(ex.remPct)}%, profondo ${fmt(ex.swsPct)}%), strain medio ${fmt(cu.strain,1)}. Giorni verdi ${ex.greenDays}/${ex.nDays}, streak ${ex.streak}.`;}
+function openCoach(){if(!COACHMSGS.length)COACHMSGS=[{r:"a",t:"Ciao! Sono il tuo coach e leggo i tuoi dati WHOOP. Chiedimi di HRV, VO₂max, sonno, recupero, dieta o se allenarti forte oggi. (Funziono offline, senza chiavi.)"}];
+  document.getElementById("coachroot").innerHTML=`<div class="coachwrap" onclick="if(event.target===this)closeCoach()"><div class="coachpanel">
+    <div class="coachhead"><div class="brand"><span class="dot"></span>Coach AI</div><button class="iconbtn" onclick="closeCoach()">✕</button></div>
+    <div class="coachmsgs" id="cmsgs">${COACHMSGS.map(m=>`<div class="msg ${m.r}">${m.t}</div>`).join("")}</div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0">${["Perché la mia HRV è così?","Come miglioro la VO₂max?","Cosa mangio oggi?","Posso allenarmi forte oggi?"].map(q=>`<span class="qchip" onclick="coachAsk(this.textContent)">${q}</span>`).join("")}</div>
+    <div class="coachin"><input id="cinput" placeholder="Scrivi una domanda…" onkeydown="if(event.key==='Enter')coachSend()"/><button onclick="coachSend()">Invia</button></div></div></div>`;
+  setTimeout(()=>{const m=document.getElementById("cmsgs");if(m)m.scrollTop=m.scrollHeight;},50);}
+function closeCoach(){document.getElementById("coachroot").innerHTML="";}
+function coachAsk(q){document.getElementById("cinput").value=q;coachSend();}
+function coachRender(){const m=document.getElementById("cmsgs");if(!m)return;m.innerHTML=COACHMSGS.map(x=>`<div class="msg ${x.r}">${x.t}</div>`).join("");m.scrollTop=m.scrollHeight;}
+function localCoach(q){const s=q.toLowerCase();const cu=DATA.cur,ex=DATA.ex,c=cfg();const wp=k=>worldPct(k,cu[k]);
+  function dietTarget(){const w=c.wOv||ex.weight,h=c.hOv||(ex.height?ex.height*100:null);if(!w||!h||c.age==null)return null;
+    const bmr=c.sex==="F"?10*w+6.25*h-5*c.age-161:10*w+6.25*h-5*c.age+5;const tdee=ex.dayKcal&&ex.dayKcal>bmr?ex.dayKcal:bmr*1.55;
+    const gf=c.goal==="massa"?1.12:c.goal==="defi"?0.82:1;return{w,target:Math.round(tdee*gf),prot:Math.round((c.goal==="defi"?2.2:2)*w)};}
+  if(/hrv/.test(s))return `La tua HRV media è ${fmt(cu.hrv)} ms${wp("hrv")!=null?` (${wp("hrv")}° percentile mondiale)`:""}. È lo specchio del recupero: sale con sonno regolare, giorni facili e meno stress; scende con fatica, alcol e notti corte. Per alzarla: 7–8h di sonno costante, respirazione lenta 5 min/die, e non incatenare troppi giorni ad alto strain.`;
+  if(/vo2|aerobic|resisten|fiato|corsa/.test(s))return `VO₂max stimata ${fmt(cu.vo2max)} ml/kg/min${wp("vo2max")!=null?` (${wp("vo2max")}° percentile)`:""}. Per migliorarla: 1–2 sedute di intervalli a settimana (es. 4×4 min al 90–95% FC max, recupero 3 min) più un lungo aerobico in Zona 2. Progressi visibili in 6–8 settimane.`;
+  if(/sonno|dorm|sleep/.test(s))return `Dormi ~${fmt(ex.sleepHrs,1)}h su ${fmt(ex.hoursNeeded,1)} necessarie, qualità ${fmt(cu.sleep)}% (REM ${fmt(ex.remPct)}%, profondo ${fmt(ex.swsPct)}%). Per migliorare: orari costanti anche nel weekend, stanza fresca e buia, niente schermi/caffeina 45 min prima. Puntare a 8h alzerebbe recupero e HRV.`;
+  if(/mangi|dieta|calor|kcal|nutr|cibo/.test(s)){const d=dietTarget();return d?`Per il tuo obiettivo (${({mant:"mantenimento",massa:"massa",defi:"definizione"})[c.goal]}) punta a ~${d.target} kcal/giorno, con circa ${d.prot} g di proteine. Distribuisci i carboidrati intorno agli allenamenti e non saltare i pasti nei giorni ad alto strain.`:`Aggiungi età, peso e altezza nelle impostazioni ⚙️ e ti calcolo calorie e macro su misura.`;}
+  if(/allen|oggi|forte|sping|carico/.test(s)){const r=readiness();return r?`${r.txt} (recovery attuale ${fmt(r.rec)}%).`:`Guarda il recovery di oggi: verde (≥67%) puoi spingere, giallo carico moderato, rosso priorità al recupero.`;}
+  if(/recup|recovery|stanc|affatic/.test(s))return `Recovery medio ${fmt(cu.recovery)}% (${ex.greenDays} verdi, ${ex.redDays} rossi negli ultimi ${ex.nDays} giorni). Se è basso: più sonno, giorni facili, idratazione e nutrizione. Il recupero è dove arrivano i miglioramenti.`;
+  if(/riposo|fc|batt|cuore|pulsazioni/.test(s))return `FC a riposo media ${fmt(cu.rhr)} bpm (minima ${fmt(ex.rhrMin)})${wp("rhr")!=null?`, meglio del ${wp("rhr")}% dei coetanei`:""}. Scende con il volume aerobico e un buon recupero: quando cala nel tempo è un ottimo segno di forma.`;
+  if(/peso|dimagr|grasso|massa/.test(s)){const d=dietTarget();return d?`Bilancio energetico: definizione ~-15% kcal, massa ~+12%. Al tuo profilo corrispondono ~${d.target} kcal/giorno con ${d.prot} g di proteine per preservare i muscoli.`:`Imposta peso, altezza, età e obiettivo nelle impostazioni per un consiglio su misura.`;}
+  return `Posso aiutarti su HRV, VO₂max, sonno, recupero, FC a riposo, dieta e se allenarti forte oggi. In sintesi: profilo ${scoreLabel(overallScore()).toLowerCase()}, recovery ${fmt(cu.recovery)}%, sonno ${fmt(cu.sleep)}%. Chiedimi ad esempio "come miglioro la VO₂max?" o "cosa mangio oggi?".`;}
+function coachSend(){const inp=document.getElementById("cinput");const q=inp.value.trim();if(!q)return;inp.value="";
+  COACHMSGS.push({r:"u",t:q});COACHMSGS.push({r:"a",t:localCoach(q)});coachRender();}
+
+/* ---- MEAL LOGGER ---- */
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function getMeals(){const m=LS.get("meals",{});return m[todayKey()]||[];}
+function setMeals(a){const m=LS.get("meals",{});m[todayKey()]=a;LS.set("meals",m);}
+function mealAnalyze(text){const s=text.toLowerCase();const cat={
+  proteine:["pollo","tacchino","manzo","carne","pesce","tonno","salmon","uov","legumi","fagiol","ceci","lentic","tofu","yogurt","greco","bresaola","prosciutt","affettat","formagg","ricotta","proteic","sgombro","gambe"],
+  carboidrati:["pasta","riso","pane","pizza","patat","cereali","avena","gnocchi","couscous","farro","orzo","polenta","piadina","banana","cracker","fette","muesli"],
+  verdura:["insalat","verdur","spinaci","zucchin","pomodor","broccol","carot","melanzan","peperon","finocch","rucola","cavol","fungh","zucca"],
+  grassi:["olio","avocado","noci","mandorl","frutta secca","burro","semi","cocco"],
+  zuccheri:["dolce","torta","biscott","gelato","cioccolat","zuccher","merendin","nutella","brioche","cornetto","caramell"]};
+  const f={};for(const k in cat)f[k]=cat[k].some(w=>s.includes(w));const tags=Object.keys(cat).filter(k=>f[k]);
+  const sug=[];if(!f.proteine)sug.push("aggiungi una fonte proteica");if(!f.verdura)sug.push("più verdura");if(f.zuccheri)sug.push("bilancia gli zuccheri con proteine e fibre");
+  if(!sug.length)sug.push("pasto equilibrato, ottimo così");
+  let next=f.carboidrati&&!f.proteine?"Prossimo pasto: proteine magre + verdura (es. pollo o pesce con insalata).":!f.carboidrati&&f.proteine?"Prossimo pasto: aggiungi carboidrati complessi (riso/pasta integrale, patate) per l'energia.":"Prossimo pasto: piatto bilanciato — proteina + carboidrati integrali + verdura.";
+  if(DATA&&DATA.cur&&DATA.cur.strain>14&&!f.carboidrati)next+=" Hai carico alto: reintegra i carboidrati.";
+  return{tags,sug:"Consiglio: "+sug.join(", ")+".",next};}
+function mealAdd(){const el=document.getElementById("mealtxt");const t=el.value.trim();if(!t)return toast("Scrivi cosa hai mangiato");const a=mealAnalyze(t);const arr=getMeals();arr.push({t,tags:a.tags,sug:a.sug,next:a.next});setMeals(arr);el.value="";mealRefresh();}
+function mealRemove(i){const a=getMeals();a.splice(i,1);setMeals(a);mealRefresh();}
+function mealRefresh(){const c=document.getElementById("mealcont");if(c)c.innerHTML=mealInner();}
+function mealVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Dettatura non supportata qui");const r=new SR();r.lang="it-IT";r.onresult=e=>{document.getElementById("mealtxt").value=e.results[0][0].transcript;};r.onerror=()=>toast("Non ho capito, riprova");toast("Parla ora…");r.start();}
+function mealPhotoSel(inp){const f=inp.files&&inp.files[0];if(!f)return;toast("Analizzo la foto…");
+  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const mx=800;let w=img.width,h=img.height;
+    if(w>mx||h>mx){const r=Math.min(mx/w,mx/h);w=Math.round(w*r);h=Math.round(h*r);}
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);
+    mealPhotoAnalyze(cv.toDataURL("image/jpeg",0.8));};img.src=rd.result;};rd.readAsDataURL(f);inp.value="";}
+async function mealPhotoAnalyze(dataURL){const arr=getMeals();arr.push({t:"📷 Foto del pasto",tags:["foto"],sug:"Analisi in corso…",next:"Sto guardando la foto…"});setMeals(arr);mealRefresh();
+  try{const base=cfg().proxyBase||"";const res=await fetch(base+"/api/vision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:dataURL,context:(typeof coachContext==="function"?coachContext():"")})});
+    if(!res.ok)throw new Error(res.status===500?"Riconoscimento foto non configurato: aggiungi OPENAI_API_KEY o ANTHROPIC_API_KEY su Vercel (vedi README).":"Errore "+res.status);
+    const j=await res.json();const a=getMeals();a[a.length-1]={t:"📷 Foto del pasto",tags:["foto"],sug:j.answer||"(nessuna risposta)",next:"🍽️ Analisi del pasto (foto)"};setMeals(a);mealRefresh();
+  }catch(e){const a=getMeals();a[a.length-1]={t:"📷 Foto del pasto",tags:["foto"],sug:"⚠️ "+e.message,next:""};setMeals(a);mealRefresh();}}
+function mealInner(){const arr=getMeals();const last=arr[arr.length-1];
+  return `${last?`<div class="sugg"><b>${last.next}</b><div class="ana" style="margin-top:6px">${last.sug}</div></div>`:""}
+    ${arr.length?`<div class="sec-lbl">Oggi hai mangiato</div>${arr.map((m,i)=>`<div class="mealitem"><div><div>${m.t}</div><div style="margin-top:4px">${m.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></div><span style="color:var(--mut);cursor:pointer;font-weight:800" onclick="mealRemove(${i})">×</span></div>`).join("")}`:`<div class="desc">Nessun pasto registrato oggi.</div>`}`;}
+function mealLogger(){return `<div class="divh">🍽️ Cosa hai mangiato?</div>
+  <div class="card fade"><div class="desc" style="margin-bottom:8px">Scrivi, detta o fotografa il piatto: ti dico cosa mangiare al pasto successivo.</div>
+    <div class="mealin"><input id="mealtxt" placeholder="es. pasta al pomodoro e pollo" onkeydown="if(event.key==='Enter')mealAdd()"><input type="file" id="mealphoto" accept="image/*" capture="environment" style="display:none" onchange="mealPhotoSel(this)"></div>
+    <div class="mealbtns"><button onclick="mealVoice()">🎤 Detta</button><button onclick="document.getElementById('mealphoto').click()">📷 Foto</button><button onclick="mealAdd()" style="background:var(--acc);color:#04120e;border:0">Analizza</button></div>
+    <div id="mealcont" style="margin-top:8px">${mealInner()}</div></div>`;}
+
+/* ---- LIBRERIA ESERCIZI (immagini: free-exercise-db) ---- */
+const EXIMG="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+function E(n,g,eq,id,e,ins,svg){return{n,g,eq,id,e,ins,svg};}
+/* illustrazioni SVG per attività senza foto (così ogni esercizio ha un'immagine, anche offline) */
+function SVG(inner){return `<svg viewBox='0 0 64 64' width='100%' height='100%' preserveAspectRatio='xMidYMid meet'><g fill='none' stroke='#00e6a8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'>${inner}</g></svg>`;}
+const S_RUN=SVG("<circle cx='42' cy='13' r='5' fill='#00e6a8' stroke='none'/><path d='M42 19 L34 33'/><path d='M42 23 L52 20 M42 23 L32 29'/><path d='M34 33 L42 39 L45 52 M34 33 L25 41 L27 53'/>");
+const S_BIKE=SVG("<circle cx='16' cy='46' r='10'/><circle cx='48' cy='46' r='10'/><circle cx='39' cy='17' r='4.5' fill='#00e6a8' stroke='none'/><path d='M16 46 L31 46 L40 30 L48 46 M31 46 L37 30 L41 30 M40 30 L43 21'/>");
+const S_SWIM=SVG("<circle cx='16' cy='30' r='4.5' fill='#00e6a8' stroke='none'/><path d='M20 32 L46 35'/><path d='M20 30 L28 24 M46 35 L54 29'/><path d='M46 35 L52 43'/><path d='M6 52 q6 -5 12 0 t12 0 t12 0 t12 0' stroke='#1f6f5c'/>");
+const S_WALK=SVG("<circle cx='33' cy='13' r='5' fill='#00e6a8' stroke='none'/><path d='M33 19 L33 37'/><path d='M33 23 L27 33 M33 23 L40 32'/><path d='M33 37 L27 49 L25 58 M33 37 L40 49 L43 58'/>");
+const S_ROW=SVG("<circle cx='42' cy='16' r='4.5' fill='#00e6a8' stroke='none'/><path d='M42 21 L37 35 L45 35'/><path d='M42 25 L24 30'/><path d='M37 35 L35 49 M45 35 L47 49'/><path d='M12 24 L52 40' stroke='#1f6f5c'/>");
+const S_BURPEE=SVG("<circle cx='15' cy='34' r='4.5' fill='#00e6a8' stroke='none'/><path d='M19 36 L45 45'/><path d='M19 38 L25 49 M45 45 L51 53'/><path d='M45 45 L41 34 M45 45 L49 34'/>");
+const S_JACK=SVG("<circle cx='32' cy='13' r='5' fill='#00e6a8' stroke='none'/><path d='M32 18 L32 39'/><path d='M32 21 L18 13 M32 21 L46 13'/><path d='M32 39 L22 56 M32 39 L42 56'/>");
+const S_BOX=SVG("<rect x='6' y='40' width='20' height='18' rx='2'/><circle cx='44' cy='15' r='4.5' fill='#00e6a8' stroke='none'/><path d='M44 20 L41 33'/><path d='M44 23 L52 19 M44 23 L36 21'/><path d='M41 33 L47 41 M41 33 L35 41'/>");
+function exFail(el,cls,emoji){el.outerHTML='<div class="'+cls+' svgtile" style="display:grid">'+emoji+'</div>';}
+function exByName(n){return (typeof EXDB!=="undefined")?EXDB.find(x=>x.n===n):null;}
+function exImgCard(x){if(!x)return"";if(x.svg)return `<div class="exph svgtile">${x.svg}</div>`;return `<img class="exph" src="${EXIMG}${x.id}/0.jpg" alt="${x.n}" loading="lazy" onerror="exFail(this,'exph','${x.e||"🏋️"}')">`;}
+function exImgMini(x,cls){cls=cls||"im";if(!x)return `<div class="${cls} svgtile">🏋️</div>`;if(x.svg)return `<div class="${cls} svgtile">${x.svg}</div>`;return `<img class="${cls}" src="${EXIMG}${x.id}/0.jpg" alt="${x.n}" loading="lazy" onerror="exFail(this,'${cls}','${x.e||"🏋️"}')">`;}
+const EXDB=[
+  // PETTO
+  E("Panca piana bilanciere","Petto","Bilanciere","Barbell_Bench_Press_-_Medium_Grip","🛋️",["Presa poco più larga delle spalle, scapole addotte.","Scendi al petto (gomiti ~45°), poi spingi in alto."]),
+  E("Panca inclinata bilanciere","Petto","Bilanciere","Barbell_Incline_Bench_Press_-_Medium_Grip","📐",["Panca a 30°, barra sopra il petto alto.","Scendi controllato e spingi verso l'alto."]),
+  E("Chest press manubri","Petto","Manubri","Dumbbell_Bench_Press","💪",["Manubri sopra il petto, palmi in avanti.","Scendi ai lati del torace e spingi su."]),
+  E("Croci con manubri","Petto","Manubri","Dumbbell_Flyes","🕊️",["Braccia aperte in arco, gomiti morbidi.","Chiudi sopra il petto contraendo i pettorali."]),
+  E("Croci inclinate","Petto","Manubri","Incline_Dumbbell_Flyes","📐",["Panca inclinata, apri le braccia in arco.","Chiudi contraendo la parte alta del petto."]),
+  E("Piegamenti (push-up)","Petto","Corpo libero","Pushups","🤸",["Corpo in linea, mani sotto le spalle.","Scendi fino a sfiorare il suolo e spingi su."]),
+  E("Cable crossover","Petto","Cavi","Cable_Crossover","🎚️",["Cavi alti, busto leggermente in avanti.","Porta le mani al centro contraendo il petto."]),
+  E("Dip petto","Petto","Corpo libero","Bench_Dips","💺",["Busto inclinato in avanti alle parallele.","Scendi profondo e spingi con il petto."]),
+  // SCHIENA
+  E("Stacco da terra","Schiena","Bilanciere","Barbell_Deadlift","🏋️",["Schiena neutra, barra vicina alle tibie.","Spingi con le gambe ed estendi anche e busto."]),
+  E("Stacco gambe tese","Schiena","Bilanciere","Stiff-Legged_Barbell_Deadlift","🦿",["Gambe quasi tese, schiena piatta.","Scendi lungo le gambe sentendo i femorali, risali."]),
+  E("Trazioni","Schiena","Corpo libero","Pullups","💪",["Presa prona più larga delle spalle.","Tira il mento sopra la sbarra, scendi controllato."]),
+  E("Trazioni presa inversa","Schiena","Corpo libero","Chin-Up","🔄",["Presa supina alla larghezza spalle.","Tira portando il petto alla sbarra."]),
+  E("Rematore manubri","Schiena","Manubri","Bent_Over_Two-Dumbbell_Row","🏋️",["Busto inclinato, schiena piatta.","Tira i manubri ai fianchi, gomiti stretti."]),
+  E("Rematore bilanciere","Schiena","Bilanciere","Bent_Over_Barbell_Row","🏋️",["Busto a ~45°, barra sotto il petto.","Tira verso l'addome contraendo le scapole."]),
+  E("Lat machine presa larga","Schiena","Cavi","Wide-Grip_Lat_Pulldown","🎚️",["Presa larga, petto in fuori.","Tira la barra al petto e risali controllato."]),
+  E("Pulley basso","Schiena","Cavi","Seated_Cable_Rows","🚣",["Seduto, schiena eretta, tira l'impugnatura.","Porta i gomiti indietro stringendo le scapole."]),
+  // GAMBE
+  E("Squat bilanciere","Gambe","Bilanciere","Barbell_Squat","🦵",["Barra sui trapezi, piedi larghezza spalle.","Scendi a coscia parallela, risali dai talloni."]),
+  E("Squat completo","Gambe","Bilanciere","Barbell_Full_Squat","🦵",["Scendi in profondità mantenendo la schiena neutra.","Risali spingendo con tutto il piede."]),
+  E("Front squat","Gambe","Bilanciere","Front_Barbell_Squat","🏋️",["Barra sulle spalle anteriori, gomiti alti.","Scendi verticale e risali col busto eretto."]),
+  E("Affondi","Gambe","Manubri","Barbell_Lunge","🚶",["Passo avanti, busto eretto.","Scendi col ginocchio posteriore e spingi indietro."]),
+  E("Affondi in camminata","Gambe","Manubri","Barbell_Walking_Lunge","🚶",["Alterna passi lunghi in avanti.","Mantieni l'equilibrio e il busto stabile."]),
+  E("Leg press","Gambe","Macchina","Leg_Press","🦿",["Piedi a larghezza spalle sulla pedana.","Scendi a ~90° e spingi senza bloccare le ginocchia."]),
+  E("Leg extension","Gambe","Macchina","Leg_Extensions","🦿",["Seduto, caviglie sotto il rullo.","Estendi le gambe e scendi lento."]),
+  E("Leg curl","Gambe","Macchina","Lying_Leg_Curls","🦵",["Prono, talloni sotto il rullo.","Fletti le ginocchia portando i talloni ai glutei."]),
+  E("Hip thrust","Gambe","Bilanciere","Barbell_Hip_Thrust","🍑",["Schiena sulla panca, barra sui fianchi.","Spingi i fianchi in alto contraendo i glutei."]),
+  E("Calf in piedi","Gambe","Corpo libero","Standing_Calf_Raises","🦶",["Avampiede su un rialzo.","Sali sulle punte e scendi sotto il gradino."]),
+  // SPALLE
+  E("Military press","Spalle","Bilanciere","Barbell_Shoulder_Press","🙆",["Barra alle clavicole, addome contratto.","Spingi sopra la testa e scendi controllato."]),
+  E("Arnold press","Spalle","Manubri","Arnold_Dumbbell_Press","🔄",["Parti coi palmi verso di te.","Ruota e spingi in alto, poi inverti."]),
+  E("Lento avanti manubri","Spalle","Manubri","Dumbbell_Shoulder_Press","🙆",["Manubri all'altezza delle orecchie.","Spingi in alto ed estendi, scendi lento."]),
+  E("Alzate laterali","Spalle","Manubri","Side_Lateral_Raise","🤷",["Gomiti morbidi, manubri ai lati.","Alza fino alle spalle e scendi controllato."]),
+  E("Alzate frontali","Spalle","Manubri","Front_Dumbbell_Raise","⬆️",["Braccia distese davanti alle cosce.","Alza fino all'altezza delle spalle, scendi."]),
+  E("Alzate posteriori","Spalle","Elastico","Back_Flyes_-_With_Bands","🔙",["Busto in avanti, apri le braccia.","Contrai i deltoidi posteriori e rilascia."]),
+  // BRACCIA
+  E("Curl bilanciere","Braccia","Bilanciere","Barbell_Curl","💪",["Gomiti ai fianchi, presa supina.","Fletti contraendo i bicipiti, scendi lento."]),
+  E("Curl manubri","Braccia","Manubri","Dumbbell_Bicep_Curl","💪",["Braccia distese, gomiti fermi.","Solleva contraendo, scendi controllato."]),
+  E("Hammer curl","Braccia","Manubri","Alternate_Hammer_Curl","🔨",["Presa neutra, palmi verso l'interno.","Fletti alternando le braccia."]),
+  E("Curl concentrato","Braccia","Manubri","Concentration_Curls","💪",["Seduto, gomito appoggiato all'interno coscia.","Fletti isolando il bicipite."]),
+  E("Curl panca Scott","Braccia","Bilanciere","Preacher_Curl","💺",["Braccia sul leggio Scott.","Fletti fino in alto e scendi lento."]),
+  E("Push-down tricipiti","Braccia","Cavi","Triceps_Pushdown","🎚️",["Gomiti ai fianchi, presa sulla barra.","Estendi in basso, risali senza aprire i gomiti."]),
+  E("French press","Braccia","Manubri","Lying_Triceps_Press","🛋️",["Sdraiato, braccia verticali.","Fletti i gomiti dietro la testa ed estendi."]),
+  E("Dip panca tricipiti","Braccia","Corpo libero","Bench_Dips","💺",["Mani sulla panca dietro di te.","Scendi a 90° e spingi coi tricipiti."]),
+  // CORE
+  E("Plank","Core","Corpo libero","Plank","🧘",["Avambracci a terra, corpo in linea.","Contrai addome e glutei, respira."]),
+  E("Crunch","Core","Corpo libero","Crunches","🔟",["Schiena a terra, ginocchia piegate.","Solleva le spalle contraendo l'addome."]),
+  E("Sit-up","Core","Corpo libero","Sit-Up","⬆️",["Risali col busto fino a seduto.","Scendi controllato senza slanci."]),
+  E("Russian twist","Core","Corpo libero","Russian_Twist","🔄",["Busto inclinato indietro, piedi sollevati.","Ruota il tronco toccando i lati."]),
+  E("Alzate gambe appeso","Core","Corpo libero","Hanging_Leg_Raise","🧗",["Appeso alla sbarra, gambe tese.","Solleva le gambe fino all'orizzontale."]),
+  E("Ab rollout","Core","Bilanciere","Barbell_Ab_Rollout","🎡",["In ginocchio, rotola la barra in avanti.","Torna contraendo forte l'addome."]),
+  E("Air bike (bicicletta)","Core","Corpo libero","Air_Bike","🚲",["Pedala portando gomito al ginocchio opposto.","Mantieni la zona lombare a terra."]),
+  E("Cable crunch","Core","Cavi","Cable_Crunch","🎚️",["In ginocchio, corda dietro la testa.","Arrotola il busto verso il bacino."]),
+  E("Ponte glutei","Gambe","Corpo libero","Butt_Lift_(Bridge)","🍑",["Supino, piedi a terra vicino ai glutei.","Spingi i fianchi in alto e contrai i glutei."]),
+  E("Squat corpo libero","Gambe","Corpo libero","Bodyweight_Squat","🦵",["Piedi larghezza spalle, braccia avanti.","Scendi a coscia parallela e risali."]),
+  E("Hack squat","Gambe","Bilanciere","Barbell_Hack_Squat","🦵",["Barra dietro le gambe, presa alle spalle.","Alza spingendo con quadricipiti e glutei."]),
+  // SPALLE extra
+  E("Tirate al mento","Spalle","Bilanciere","Upright_Barbell_Row","⬆️",["Presa stretta, barra lungo il corpo.","Tira ai pettorali alti con i gomiti."]),
+  E("Face pull","Spalle","Cavi","Face_Pull","🔙",["Cavo all'altezza del viso, corda.","Tira verso la fronte allargando i gomiti."]),
+  // BRACCIA extra
+  E("Estensione tricipiti sopra testa","Braccia","Cavi","Cable_Rope_Overhead_Triceps_Extension","💪",["Corda dietro la testa, gomiti alti.","Estendi in avanti contraendo i tricipiti."]),
+  // CORE extra
+  E("Reverse crunch","Core","Corpo libero","Reverse_Crunch","🔟",["Supino, gambe a 90°.","Arrotola il bacino verso il petto."]),
+  E("Superman","Core","Corpo libero","Superman","🦸",["Prono, braccia e gambe tese.","Solleva simultaneamente arti e petto."]),
+  E("Plank laterale","Core","Corpo libero","Side_Bridge","🧘",["Su un avambraccio, corpo in linea.","Solleva i fianchi e mantieni."]),
+  // CARDIO / AEROBICO (immagini: foto DB o illustrazioni)
+  E("Corsa","Cardio","—","","🏃",["Riscaldati 5-10 min facile.","Ritmo costante o intervalli, poi defatica."],S_RUN),
+  E("Bici / cyclette","Cardio","—","","🚴",["Sella all'altezza dell'anca.","80-100 rpm, alterna facile e intenso."],S_BIKE),
+  E("Corda per saltare","Cardio","Corda","Rope_Jumping","🪢",["Salti bassi, polsi rilassati.","30-60s per serie a intervalli."]),
+  E("Ellittica","Cardio","Macchina","Elliptical_Trainer","🌀",["Passo fluido, spingi anche con le braccia.","Mantieni un'intensità costante in Zona 2."]),
+  E("Nuoto","Cardio","—","","🏊",["Alterna stili e ritmo.","Cura respirazione e tecnica."],S_SWIM),
+  E("Vogatore","Cardio","—","","🚣",["Spingi di gambe, poi tira schiena e braccia.","Ritorno controllato, ritmo costante."],S_ROW),
+  E("Camminata veloce","Cardio","—","","🚶",["Passo sostenuto, braccia in movimento.","30-60 min in Zona 2."],S_WALK),
+  // FUNZIONALE
+  E("Burpee","Funzionale","Corpo libero","","🔥",["Squat, gambe indietro, piegamento.","Rialzati e salta in alto. Ripeti."],S_BURPEE),
+  E("Mountain climber","Funzionale","Corpo libero","Mountain_Climbers","⛰️",["In plank, porta le ginocchia al petto alternate.","Ritmo rapido, bacino stabile."]),
+  E("Jumping jack","Funzionale","Corpo libero","","⭐",["Salta aprendo gambe e braccia.","Torna e ripeti a ritmo."],S_JACK),
+  E("Kettlebell swing","Funzionale","Kettlebell","One-Arm_Kettlebell_Swings","🔔",["Slancio d'anca, kettlebell tra le gambe.","Porta la kettlebell all'altezza spalle con la spinta dei fianchi."]),
+  E("Box jump","Funzionale","Corpo libero","","📦",["Piegati e salta su un rialzo.","Atterra morbido, scendi controllato."],S_BOX),
+  // MOBILITÀ / STRETCHING
+  E("Stretch quadricipiti","Mobilità","Corpo libero","All_Fours_Quad_Stretch","🤸",["Porta il tallone al gluteo tenendo il bacino neutro.","Mantieni 20-30s per lato."]),
+  E("Circondazioni braccia","Mobilità","Corpo libero","Arm_Circles","🔄",["Braccia tese, cerchi ampi.","Avanti e indietro per sciogliere le spalle."]),
+  E("Circondazioni caviglie","Mobilità","Corpo libero","Ankle_Circles","🦶",["Ruota la caviglia in entrambi i sensi.","Utile prima di correre."]),
+  E("Stretch adduttori","Mobilità","Corpo libero","Adductor","🧘",["Seduto, piante dei piedi unite.","Spingi dolcemente le ginocchia verso il basso."]),
+  E("Stretch femorali 90/90","Mobilità","Corpo libero","90_90_Hamstring","🦵",["Supino, gamba a 90°, estendi il ginocchio.","Allunga i femorali senza rimbalzi."]),
+];
+let EXFILTER="Tutti";
+function exInner(){const groups=["Tutti","Petto","Schiena","Gambe","Spalle","Braccia","Core","Cardio","Funzionale","Mobilità"];
+  const list=EXDB.filter(x=>EXFILTER==="Tutti"||x.g===EXFILTER);
+  return `<div class="exfilter">${groups.map(g=>`<button class="${EXFILTER===g?"on":""}" onclick="setExFilter('${g}')">${g}</button>`).join("")}</div>
+    ${list.map(x=>`<div class="excard">${exImgCard(x)}
+      <div class="exbody"><div class="t">${x.n}</div><div class="m">${x.g} · ${x.eq}</div>
+        <details><summary>Come si esegue</summary><ol>${x.ins.map(s=>`<li>${s}</li>`).join("")}</ol></details></div></div>`).join("")}`;}
+function setExFilter(g){EXFILTER=g;const w=document.getElementById("exwrap");if(w)w.innerHTML=exInner();}
+function exerciseLibrary(){return `<div class="divh">📚 Libreria esercizi</div><div class="card fade"><div class="desc" style="margin-bottom:6px">Sfoglia per gruppo muscolare. Tocca "Come si esegue" per le istruzioni.</div><div id="exwrap">${exInner()}</div></div>`;}
+
+/* ---- TAB BAR ---- */
+function tabbar(tab){const T=[["dati","📊","Dati"],["dieta","🥗","Dieta"],["allen","🏋️","Allenamento"]];
+  return `<div class="tabbar">${T.map(([k,i,l])=>`<button class="${tab===k?"on":""}" onclick="setTab('${k}')"><span class="ic">${i}</span>${l}</button>`).join("")}</div>`;}
+function setTab(t){LS.set("cfg_tab",t);renderDashboard();window.scrollTo(0,0);}
+
+function renderDashboard(){const c=cfg();const name=DATA.profile?`${DATA.profile.first_name||""}`:"Atleta";const needAge=c.age==null;const tab=LS.get("cfg_tab","dati");
+  const header=`<header class="top"><div class="brand"><span class="dot"></span>${name||"Whoop"}<b>AI</b></div>
+    <div style="display:flex;gap:8px"><button class="iconbtn" onclick="openCoach()">💬</button><button class="iconbtn" onclick="loadAll()">⟳</button><button class="iconbtn" onclick="openSettings()">⚙️</button></div></header>`;
+  const titles={dati:["Il tuo profilo atletico",`${DATA.ex.nDays} giornate analizzate`],dieta:["Dieta & nutrizione","fabbisogno, pasti e idratazione"],allen:["Allenamento","scheda e libreria esercizi"]};
+  const nudge=needAge?`<div class="card nudge fade"><b>Attiva confronto mondiale, previsioni e dieta</b><p class="sub" style="margin:6px 0 10px">Aggiungi età, sesso, peso e altezza.</p><button class="ghost" onclick="openSettings()">Apri impostazioni</button></div>`:"";
+  let body;
+  if(tab==="dati")body=`${heroCard()}${nudge}${readinessCard()}${fitnessAgeCard()}${gamifyCard()}${vsSelfCard()}${insightsCard()}<div class="divh">Le tue statistiche</div>${METRICS.map(m=>metricSection(m)).join("")}${recoverySection()}${sleepSection()}${predCard()}${activitySection()}${proSection()}`;
+  else if(tab==="dieta")body=`${nudge}${dietSection()}${mealLogger()}`;
+  else{if(!Object.keys(getPlan()).length)planAutoSilent();body=`${planSection()}${exerciseLibrary()}`;}
+  const showRange=(tab==="dati");
+  render(shell(`${header}<h1>${titles[tab][0]}</h1><p class="sub">${titles[tab][1]}</p>${showRange?rangeBar():""}${body}
+    <p class="foot">Stime indicative (FC max/riposo, Mifflin, eq. ACSM). Immagini esercizi: free-exercise-db (dominio pubblico). Non è un dispositivo medico.</p>${tabbar(tab)}`));
+  if(tab==="dati"){METRICS.forEach(m=>spark("sp_"+m.key,DATA.ser[m.key],m.hex));spark("sp_recovery",DATA.ser.recovery,"#3ce29a");spark("sp_sleep",DATA.ser.sleep,"#28c0ff");drawRadar();}}
+
+function spark(id,data,color){const el=document.getElementById(id);if(!el||!data||data.length<2)return;
+  const ctx=el.getContext("2d");const g=ctx.createLinearGradient(0,0,0,64);g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");
+  CHARTS.push(new Chart(el,{type:"line",data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,backgroundColor:g,fill:true,borderWidth:2,tension:.35,pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}}));}
+
+function drawRadar(){const el=document.getElementById("radar");if(!el)return;if(RADARCH){try{RADARCH.destroy()}catch(e){}}
+  const a=ATHLETES[SELPRO];if(!a)return;const keys=["vo2max","rhr","hrv","sleep","strain"];
+  const labels=keys.map(k=>M[k]?M[k].name:(k==="sleep"?"Sonno":k));
+  const you=keys.map(k=>DATA.cur[k]!=null?Math.round(normUp(k,DATA.cur[k])):0);
+  const pro=keys.map(k=>Math.round(normUp(k,a[k])));
+  RADARCH=new Chart(el,{type:"radar",data:{labels,datasets:[
+    {label:"Tu",data:you,fill:true,backgroundColor:"rgba(0,230,168,.20)",borderColor:"#00e6a8",pointBackgroundColor:"#00e6a8",borderWidth:2},
+    {label:a.short,data:pro,fill:false,borderColor:"#28c0ff",borderWidth:1.6,pointRadius:0,borderDash:[4,3]}]},
+    options:{plugins:{legend:{labels:{color:"#868d99",font:{size:11}}}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:25},grid:{color:"#252b36"},angleLines:{color:"#252b36"},pointLabels:{color:"#cfd4dc",font:{size:11}}}}}});
+  CHARTS.push(RADARCH);}
+
+/* ==================== ACTIONS ==================== */
+function setRange(k){LS.set("cfg_range",k);loadAll().catch(e=>render(connectView(e.message)));}
+function setPro(id){SELPRO=+id;const c=document.getElementById("procmp");if(c){c.innerHTML=procmpHTML(SELPRO);drawRadar();}}
+function openSettings(){render(settingsView());}
+function saveSettings(){LS.set("cfg_clientId",document.getElementById("s_clientId").value.trim());
+  LS.set("cfg_proxyBase",document.getElementById("s_proxy").value.trim().replace(/\/$/,""));
+  const age=document.getElementById("s_age").value;LS.set("cfg_age",age?+age:null);LS.set("cfg_sex",document.getElementById("s_sex").value);
+  const w=document.getElementById("s_w").value,h=document.getElementById("s_h").value;LS.set("cfg_w",w?+w:null);LS.set("cfg_h",h?+h:null);
+  LS.set("cfg_goal",document.getElementById("s_goal").value);toast("Salvato ✓");route();}
+function useManual(){const tok=document.getElementById("manualTok").value.trim();if(!tok)return toast("Inserisci un token");LS.set("cfg_mode","direct");LS.set("tokens",{access_token:tok,expires_at:Date.now()+3600*1000});loadAll().catch(e=>render(connectView(e.message)));}
+function logout(){["tokens","cfg_mode","oauth_state"].forEach(LS.del);LS.set("cfg_mode","proxy");route();}
+
+/* ==================== ROUTER ==================== */
+async function route(){const params=new URLSearchParams(location.search);
+  if(params.get("code")){const st=params.get("state");render(loadingView());
+    try{if(st&&LS.get("oauth_state")&&st!==LS.get("oauth_state"))throw new Error("state non valido");LS.set("cfg_mode","proxy");await exchangeCode(params.get("code"));history.replaceState({},"",redirectUri());await loadAll();}
+    catch(e){history.replaceState({},"",redirectUri());render(connectView(e.message));}return;}
+  if(params.get("error")){history.replaceState({},"",redirectUri());return render(connectView("WHOOP: "+params.get("error")));}
+  if(tokens()){try{await loadAll();}catch(e){render(connectView(e.message));}}else render(connectView());}
+try{ if(localStorage.getItem("cfg_age")==null){ localStorage.setItem("cfg_age","17"); localStorage.setItem("cfg_sex","\"M\""); localStorage.setItem("cfg_range","\"30g\""); localStorage.setItem("cfg_goal","\"massa\""); localStorage.setItem("cfg_w","68"); localStorage.setItem("cfg_h","178"); localStorage.setItem("cfg_tab","\"dieta\""); } }catch(e){}
+DATA={"profile": {"first_name": "Matte"}, "body": {"weight_kilogram": 68, "height_meter": 1.78, "max_heart_rate": 198}, "ser": {"vo2max": [61.8, 61.8, 59.4, 61.8, 61.8, 61.8, 63.1, 61.8, 61.8, 60.6, 64.5, 63.1, 64.5, 60.6, 61.8, 64.5, 60.6, 60.6, 61.8, 61.8, 64.5, 65.9, 63.1, 64.5, 64.5, 64.5, 65.9, 63.1, 63.1, 61.8], "rhr": [49, 49, 51, 49, 49, 49, 48, 49, 49, 50, 47, 48, 47, 50, 49, 47, 50, 50, 49, 49, 47, 46, 48, 47, 47, 47, 46, 48, 48, 49], "hrv": [80, 83, 81, 84, 81, 78, 90, 91, 89, 87, 81, 80, 81, 78, 90, 84, 92, 85, 95, 93, 80, 84, 95, 89, 97, 88, 84, 93, 96, 88], "recovery": [53, 61, 81, 75, 55, 59, 54, 53, 77, 57, 70, 67, 59, 76, 57, 74, 57, 67, 60, 62, 85, 80, 64, 83, 62, 68, 83, 76, 59, 87], "sleep": [80, 80, 89, 82, 81, 77, 78, 86, 80, 86, 82, 84, 92, 84, 86, 91, 79, 79, 91, 90, 80, 79, 89, 92, 79, 92, 91, 86, 83, 78], "strain": [9.8, 17.2, 11.4, 15.1, 11.6, 16.1, 14.3, 11.8, 10.9, 15.3, 10.1, 11.3, 14.0, 16.3, 14.4, 11.7, 16.8, 11.1, 9.6, 11.7, 13.1, 10.0, 10.9, 12.5, 14.1, 10.6, 12.4, 16.6, 17.3, 14.8]}, "cur": {"vo2max": 62.7, "rhr": 48.4, "hrv": 86.6, "recovery": 67.4, "sleep": 84.2, "strain": 13.1}, "ex": {"maxHR": 198, "weight": 68, "height": 1.78, "rhrMin": 46, "hrvMax": 97, "resp": 15.2, "spo2": 96.3, "skin": 33.6, "sleepHrs": 7.5, "hoursNeeded": 8.2, "inBed": 8.1, "sleepEff": 90, "sleepCons": 74, "remPct": 22, "swsPct": 18, "lightPct": 52, "awakeMin": 34, "disturb": 9, "cycles": 4, "dayKcal": 2950, "greenDays": 15, "yellowDays": 15, "redDays": 0, "recVo2": 65.9, "recStrain": 17.3, "recSleep": 92, "recRec": 87, "streak": 1, "nDays": 30}, "prev": {"vo2max": 60.6, "rhr": 50.4, "hrv": 80.6, "recovery": 62.400000000000006, "sleep": 81.2, "strain": 13.7}, "act": {"n": 16, "dist": 112000, "kcal": 10400, "avgStrain": 13.4, "bySport": {"running": 7, "tennis": 5}, "zones": [3000000.0, 6400000.0, 9800000.0, 7000000.0, 4300000.0, 1900000.0]}, "maps": {"recMap": {"2026-06-10": {"rec": 53, "hrv": 80, "rhr": 49}, "2026-06-11": {"rec": 61, "hrv": 83, "rhr": 49}, "2026-06-12": {"rec": 81, "hrv": 81, "rhr": 51}, "2026-06-13": {"rec": 75, "hrv": 84, "rhr": 49}, "2026-06-14": {"rec": 55, "hrv": 81, "rhr": 49}, "2026-06-15": {"rec": 59, "hrv": 78, "rhr": 49}, "2026-06-16": {"rec": 54, "hrv": 90, "rhr": 48}, "2026-06-17": {"rec": 53, "hrv": 91, "rhr": 49}, "2026-06-18": {"rec": 77, "hrv": 89, "rhr": 49}, "2026-06-19": {"rec": 57, "hrv": 87, "rhr": 50}, "2026-06-20": {"rec": 70, "hrv": 81, "rhr": 47}, "2026-06-21": {"rec": 67, "hrv": 80, "rhr": 48}, "2026-06-22": {"rec": 59, "hrv": 81, "rhr": 47}, "2026-06-23": {"rec": 76, "hrv": 78, "rhr": 50}, "2026-06-24": {"rec": 57, "hrv": 90, "rhr": 49}, "2026-06-25": {"rec": 74, "hrv": 84, "rhr": 47}, "2026-06-26": {"rec": 57, "hrv": 92, "rhr": 50}, "2026-06-27": {"rec": 67, "hrv": 85, "rhr": 50}, "2026-06-28": {"rec": 60, "hrv": 95, "rhr": 49}, "2026-06-29": {"rec": 62, "hrv": 93, "rhr": 49}, "2026-06-30": {"rec": 85, "hrv": 80, "rhr": 47}, "2026-07-01": {"rec": 80, "hrv": 84, "rhr": 46}, "2026-07-02": {"rec": 64, "hrv": 95, "rhr": 48}, "2026-07-03": {"rec": 83, "hrv": 89, "rhr": 47}, "2026-07-04": {"rec": 62, "hrv": 97, "rhr": 47}, "2026-07-05": {"rec": 68, "hrv": 88, "rhr": 47}, "2026-07-06": {"rec": 83, "hrv": 84, "rhr": 46}, "2026-07-07": {"rec": 76, "hrv": 93, "rhr": 48}, "2026-07-08": {"rec": 59, "hrv": 96, "rhr": 48}, "2026-07-09": {"rec": 87, "hrv": 88, "rhr": 49}}, "strainMap": {"2026-06-10": 9.8, "2026-06-11": 17.2, "2026-06-12": 11.4, "2026-06-13": 15.1, "2026-06-14": 11.6, "2026-06-15": 16.1, "2026-06-16": 14.3, "2026-06-17": 11.8, "2026-06-18": 10.9, "2026-06-19": 15.3, "2026-06-20": 10.1, "2026-06-21": 11.3, "2026-06-22": 14.0, "2026-06-23": 16.3, "2026-06-24": 14.4, "2026-06-25": 11.7, "2026-06-26": 16.8, "2026-06-27": 11.1, "2026-06-28": 9.6, "2026-06-29": 11.7, "2026-06-30": 13.1, "2026-07-01": 10.0, "2026-07-02": 10.9, "2026-07-03": 12.5, "2026-07-04": 14.1, "2026-07-05": 10.6, "2026-07-06": 12.4, "2026-07-07": 16.6, "2026-07-08": 17.3, "2026-07-09": 14.8}, "sleepMap": {"2026-06-10": {"perf": 80, "hrs": 8.04}, "2026-06-11": {"perf": 80, "hrs": 7.85}, "2026-06-12": {"perf": 89, "hrs": 7.05}, "2026-06-13": {"perf": 82, "hrs": 6.86}, "2026-06-14": {"perf": 81, "hrs": 6.83}, "2026-06-15": {"perf": 77, "hrs": 8.44}, "2026-06-16": {"perf": 78, "hrs": 8.06}, "2026-06-17": {"perf": 86, "hrs": 8.53}, "2026-06-18": {"perf": 80, "hrs": 6.84}, "2026-06-19": {"perf": 86, "hrs": 7.95}, "2026-06-20": {"perf": 82, "hrs": 7.67}, "2026-06-21": {"perf": 84, "hrs": 8.11}, "2026-06-22": {"perf": 92, "hrs": 7.37}, "2026-06-23": {"perf": 84, "hrs": 8.6}, "2026-06-24": {"perf": 86, "hrs": 6.94}, "2026-06-25": {"perf": 91, "hrs": 7.78}, "2026-06-26": {"perf": 79, "hrs": 8.13}, "2026-06-27": {"perf": 79, "hrs": 8.42}, "2026-06-28": {"perf": 91, "hrs": 8.13}, "2026-06-29": {"perf": 90, "hrs": 8.07}, "2026-06-30": {"perf": 80, "hrs": 8.23}, "2026-07-01": {"perf": 79, "hrs": 8.45}, "2026-07-02": {"perf": 89, "hrs": 7.43}, "2026-07-03": {"perf": 92, "hrs": 8.03}, "2026-07-04": {"perf": 79, "hrs": 8.42}, "2026-07-05": {"perf": 92, "hrs": 8.37}, "2026-07-06": {"perf": 91, "hrs": 7.55}, "2026-07-07": {"perf": 86, "hrs": 8.22}, "2026-07-08": {"perf": 83, "hrs": 8.35}, "2026-07-09": {"perf": 78, "hrs": 7.83}}}, "workouts": [{"start": "2026-07-08T17:00:00Z", "end": "2026-07-08T18:05:00Z", "sport_name": "running", "score": {"distance_meter": 8600, "average_heart_rate": 159, "strain": 12.8}}], "range": "30g"};
+renderDashboard();
+</script>
+</body>
+</html>
