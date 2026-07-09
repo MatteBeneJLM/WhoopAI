@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f12" />
+<title>Atleta · WHOOP</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0d0f12; --card:#16191f; --card2:#1c2029; --line:#262b34;
+    --txt:#e8eaed; --mut:#8a909a; --acc:#00e0a4; --acc2:#12b8ff;
+    --warn:#ffb020; --bad:#ff4d5e; --good:#00e0a4;
+    --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 20px)}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+  header.top{display:flex;align-items:center;justify-content:space-between;
+    padding:18px 16px 10px;position:sticky;top:0;background:linear-gradient(180deg,var(--bg) 70%,transparent);z-index:5}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+  .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);
+    width:40px;height:40px;border-radius:12px;font-size:18px;display:grid;place-items:center}
+  h1{font-size:22px;margin:6px 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+  .card h2{font-size:15px;margin:0 0 4px;letter-spacing:.2px}
+  .card .hint{color:var(--mut);font-size:12px;margin:0 0 14px}
+  button.primary{width:100%;background:var(--acc);color:#04110d;border:0;padding:15px;
+    border-radius:14px;font-size:16px;font-weight:700}
+  button.ghost{width:100%;background:transparent;color:var(--txt);border:1px solid var(--line);
+    padding:13px;border-radius:14px;font-size:14px;margin-top:10px}
+  input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    padding:13px;border-radius:12px;font-size:15px;margin:6px 0 4px}
+  label{font-size:12px;color:var(--mut);display:block;margin-top:10px}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin:4px 0 14px}
+  .seg button{flex:1;background:transparent;border:0;color:var(--mut);padding:9px;border-radius:9px;font-size:13px;font-weight:600}
+  .seg button.on{background:var(--acc);color:#04110d}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .metric .k{color:var(--mut);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+  .metric .v{font-size:26px;font-weight:700;margin:4px 0 2px}
+  .metric .v small{font-size:13px;color:var(--mut);font-weight:500}
+  .badge{font-size:10px;padding:3px 7px;border-radius:20px;font-weight:700;letter-spacing:.3px}
+  .b-elite{background:rgba(0,224,164,.15);color:var(--acc)}
+  .b-in{background:rgba(18,184,255,.15);color:var(--acc2)}
+  .b-under{background:rgba(255,176,32,.15);color:var(--warn)}
+  .bar{height:8px;background:var(--card2);border-radius:6px;position:relative;margin-top:10px;overflow:hidden}
+  .bar .band{position:absolute;top:0;bottom:0;background:rgba(0,224,164,.28)}
+  .bar .mk{position:absolute;top:-3px;width:3px;height:14px;background:var(--txt);border-radius:2px;transform:translateX(-1px)}
+  .scale{display:flex;justify-content:space-between;color:var(--mut);font-size:10px;margin-top:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  td.me{font-weight:700}
+  .analysis p{font-size:14px;line-height:1.55;margin:0 0 10px;color:#cfd3da}
+  .analysis strong{color:var(--txt)}
+  .pill{display:inline-block;font-size:11px;padding:4px 9px;border-radius:20px;margin:3px 4px 0 0;
+    background:var(--card2);border:1px solid var(--line)}
+  .pill.up{color:var(--good);border-color:rgba(0,224,164,.4)}
+  .pill.dn{color:var(--warn);border-color:rgba(255,176,32,.4)}
+  canvas{max-width:100%}
+  .wk{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .wk:last-child{border:0}
+  .wk .n{font-size:14px;font-weight:600;text-transform:capitalize}
+  .wk .d{font-size:11px;color:var(--mut)}
+  .wk .s{font-size:15px;font-weight:700;color:var(--acc)}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--card2);
+    border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:13px;z-index:50;max-width:90%}
+  .center{text-align:center}
+  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--acc);
+    border-radius:50%;animation:sp 1s linear infinite;margin:30px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a{color:var(--acc2)}
+  .foot{color:var(--mut);font-size:11px;text-align:center;margin:24px 0 8px;line-height:1.5}
+  details{margin-top:8px}
+  summary{color:var(--mut);font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG & STATE
+============================================================ */
+const WHOOP_AUTH   = "https://api.prod.whoop.com/oauth/oauth2/auth";
+const WHOOP_API    = "https://api.prod.whoop.com/developer"; // usato in modalità diretta
+const SCOPES = ["read:recovery","read:cycles","read:sleep","read:workout","read:profile","read:body_measurement","offline"];
+
+const LS = {
+  get:(k,d)=>{ try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d} },
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  del:(k)=>localStorage.removeItem(k),
+};
+
+const cfg = () => ({
+  clientId: LS.get("cfg_clientId",""),
+  proxyBase: LS.get("cfg_proxyBase",""),   // "" = stesso dominio (Vercel). Es: https://mia-app.vercel.app
+  mode: LS.get("cfg_mode","proxy"),        // "proxy" | "direct"
+  sport: LS.get("cfg_sport","calcio"),
+});
+const tokens = () => LS.get("tokens",null);
+const redirectUri = () => location.origin + location.pathname;
+
+/* Benchmark ELITE indicativi per sport [min,max]
+   Fonti: topendsports (RHR/VO2max elite), letteratura HRV atleti */
+const BENCH = {
+  endurance:{ label:"Corsa / Endurance", vo2max:[70,82], rhr:[33,42], hrv:[85,140], sleep:[85,100], strain:[14,20] },
+  calcio:   { label:"Calcio",            vo2max:[56,65], rhr:[45,55], hrv:[70,105], sleep:[80,95],  strain:[13,18] },
+  tennis:   { label:"Tennis",            vo2max:[52,62], rhr:[46,56], hrv:[68,100], sleep:[80,95],  strain:[12,17] },
+};
+// direzione: true = più alto è meglio, false = più basso è meglio
+const DIR = { vo2max:true, hrv:true, sleep:true, strain:true, rhr:false };
+const UNIT= { vo2max:"ml/kg/min", hrv:"ms", sleep:"%", strain:"", rhr:"bpm" };
+const NAME= { vo2max:"VO₂max (stima)", hrv:"HRV (RMSSD)", rhr:"FC a riposo", sleep:"Qualità sonno", strain:"Strain medio" };
+
+let DATA = null; // dati calcolati
+
+/* ============================================================
+   UI HELPERS
+============================================================ */
+const app = document.getElementById("app");
+function toast(msg,ms=2600){ const t=document.getElementById("toast");
+  t.innerHTML=`<div class="toast">${msg}</div>`; setTimeout(()=>t.innerHTML="",ms); }
+const fmt = (v,d=0)=> v==null||isNaN(v) ? "–" : (+v).toFixed(d);
+
+/* ============================================================
+   OAUTH
+============================================================ */
+function login(){
+  const c = cfg();
+  if(!c.clientId){ toast("Inserisci prima il Client ID nelle impostazioni ⚙️"); return openSettings(); }
+  const state = Math.random().toString(36).slice(2);
+  LS.set("oauth_state",state);
+  const u = new URL(WHOOP_AUTH);
+  u.searchParams.set("client_id",c.clientId);
+  u.searchParams.set("redirect_uri",redirectUri());
+  u.searchParams.set("response_type","code");
+  u.searchParams.set("scope",SCOPES.join(" "));
+  u.searchParams.set("state",state);
+  location.href = u.toString();
+}
+
+async function exchangeCode(code){
+  const c = cfg();
+  const base = c.proxyBase || "";
+  const res = await fetch(base + "/api/token",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ grant_type:"authorization_code", code, redirect_uri:redirectUri() })
+  });
+  if(!res.ok) throw new Error("Scambio token fallito ("+res.status+"). Controlla il deploy del proxy e il Client Secret.");
+  const t = await res.json();
+  saveTokens(t);
+}
+
+async function refresh(){
+  const t = tokens(); const c = cfg();
+  if(!t?.refresh_token) throw new Error("no refresh");
+  const base = c.proxyBase || "";
+  const res = await fetch(base + "/api/token",{
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ grant_type:"refresh_token", refresh_token:t.refresh_token })
+  });
+  if(!res.ok) throw new Error("refresh failed");
+  saveTokens(await res.json());
+}
+
+function saveTokens(t){
+  if(!t.access_token) throw new Error("token mancante nella risposta");
+  t.expires_at = Date.now() + ((t.expires_in||3600)-60)*1000;
+  // conserva il refresh precedente se non ne arriva uno nuovo
+  const prev = tokens();
+  if(!t.refresh_token && prev?.refresh_token) t.refresh_token = prev.refresh_token;
+  LS.set("tokens",t);
+}
+
+/* ============================================================
+   API
+============================================================ */
+async function ensureToken(){
+  const t = tokens();
+  if(!t) throw new Error("not connected");
+  if(cfg().mode==="direct") return t.access_token; // token manuale: nessun refresh
+  if(Date.now() > (t.expires_at||0)) await refresh();
+  return tokens().access_token;
+}
+
+async function api(path){
+  const c = cfg();
+  const at = await ensureToken();
+  let url, opts = { headers:{ Authorization:"Bearer "+at } };
+  if(c.mode==="direct"){
+    url = WHOOP_API + path;
+  }else{
+    const base = c.proxyBase || "";
+    url = base + "/api/proxy?path=" + encodeURIComponent(path);
+  }
+  const res = await fetch(url, opts);
+  if(res.status===401){ // riprova dopo refresh una volta
+    if(c.mode!=="direct"){ await refresh(); return api(path); }
+    throw new Error("401 – token scaduto, riconnetti");
+  }
+  if(!res.ok) throw new Error(path+" → "+res.status);
+  return res.json();
+}
+
+// scarica fino a `pages` pagine di una collection
+async function collect(path, pages=2){
+  let out=[], token=null;
+  for(let i=0;i<pages;i++){
+    const p = path + (path.includes("?")?"&":"?") + "limit=25" + (token?("&nextToken="+encodeURIComponent(token)):"");
+    const j = await api(p);
+    out = out.concat(j.records||[]);
+    token = j.next_token;
+    if(!token) break;
+  }
+  return out;
+}
+
+/* ============================================================
+   ANALISI
+============================================================ */
+const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+
+async function loadAll(){
+  render(loadingView("Sto leggendo i tuoi dati WHOOP…"));
+  const [profile, body, rec, cyc, slp, wk] = await Promise.all([
+    api("/v2/user/profile/basic").catch(()=>null),
+    api("/v2/user/measurement/body").catch(()=>null),
+    collect("/v2/recovery",2),
+    collect("/v2/cycle",2),
+    collect("/v2/activity/sleep",2),
+    collect("/v2/activity/workout",2),
+  ]);
+
+  const scored = a => a.filter(x=>x.score_state==="SCORED" && x.score);
+  const R = scored(rec).map(x=>x.score);
+  const C = scored(cyc).map(x=>x.score);
+  const S = scored(slp).map(x=>x.score);
+
+  const rhr = avg(R.map(s=>s.resting_heart_rate).filter(Boolean));
+  const hrv = avg(R.map(s=>s.hrv_rmssd_milli).filter(Boolean));
+  const recov = avg(R.map(s=>s.recovery_score).filter(v=>v!=null));
+  const sleepPerf = avg(S.map(s=>s.sleep_performance_percentage).filter(v=>v!=null));
+  const resp = avg(S.map(s=>s.respiratory_rate).filter(Boolean));
+  const sleepHrs = avg(S.map(s=>{
+    const st=s.stage_summary; if(!st) return null;
+    return (st.total_in_bed_time_milli - st.total_awake_time_milli)/3600000;
+  }).filter(Boolean));
+  const strain = avg(C.map(s=>s.strain).filter(v=>v!=null));
+  const maxHR = body?.max_heart_rate;
+  // VO2max stima (Uth-Sørensen 2004): 15.3 * HRmax/HRrest
+  const vo2max = (maxHR && rhr) ? 15.3 * (maxHR/rhr) : null;
+
+  DATA = {
+    profile, body,
+    metrics:{ vo2max, rhr, hrv, sleep:sleepPerf, strain },
+    extra:{ recov, resp, sleepHrs, maxHR, weight:body?.weight_kilogram, height:body?.height_meter,
+            nRec:R.length, nWk:wk.length },
+    workouts: wk.filter(w=>w.score).slice(0,6),
+  };
+  renderDashboard();
+}
+
+// posizione 0..1 del valore dentro una scala visuale, e stato vs elite
+function statusFor(key,val){
+  const c = cfg();
+  const b = BENCH[c.sport][key];
+  if(val==null||!b) return {state:"na"};
+  const higher = DIR[key];
+  let state;
+  if(higher){ state = val>=b[0] ? (val>=b[1]?"elite":"in") : "under"; }
+  else      { state = val<=b[1] ? (val<=b[0]?"elite":"in") : "under"; }
+  return {state, band:b, higher};
+}
+
+/* ============================================================
+   VIEWS
+============================================================ */
+function shell(inner){ return `<div class="wrap">${inner}</div>`; }
+function render(html){ app.innerHTML = html; }
+function loadingView(msg){ return shell(`
+  <header class="top"><div class="brand"><span class="dot"></span>Atleta</div></header>
+  <div class="center"><div class="spin"></div><p class="sub">${msg}</p></div>`); }
+
+function connectView(err){
+  const c = cfg();
+  return shell(`
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Atleta · WHOOP</div>
+    <button class="iconbtn" onclick="openSettings()">⚙️</button>
+  </header>
+  <h1>Analizza le tue caratteristiche da atleta</h1>
+  <p class="sub">Collega WHOOP e confronta HRV, FC a riposo, VO₂max, sonno e strain con i range degli atleti professionisti di calcio, tennis ed endurance.</p>
+  ${err?`<div class="card" style="border-color:var(--bad)"><p class="sub" style="margin:0;color:var(--bad)">${err}</p></div>`:""}
+  <div class="card">
+    <h2>Connetti l'account</h2>
+    <p class="hint">Serve un'app registrata sul WHOOP Developer Dashboard (Client ID + redirect a questo indirizzo).</p>
+    <button class="primary" onclick="login()">Connetti WHOOP</button>
+    <button class="ghost" onclick="openSettings()">Impostazioni / Client ID</button>
+    <details>
+      <summary>Ho già un access token (prova rapida senza deploy)</summary>
+      <label>Access token</label>
+      <input id="manualTok" placeholder="incolla access_token WHOOP" />
+      <button class="ghost" onclick="useManual()">Usa token</button>
+      <p class="hint">Modalità diretta: nessun refresh automatico, il token scade dopo ~1 ora e le chiamate possono essere bloccate da CORS su alcuni browser.</p>
+    </details>
+  </div>
+  <p class="foot">I dati restano sul tuo dispositivo. Nessun dato inviato a terzi oltre a WHOOP.<br>Benchmark indicativi, non un dispositivo medico.</p>
+  `);
+}
+
+function settingsView(){
+  const c = cfg();
+  return shell(`
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Impostazioni</div>
+    <button class="iconbtn" onclick="route()">✕</button>
+  </header>
+  <div class="card">
+    <h2>Credenziali WHOOP</h2>
+    <p class="hint">Crea l'app su developer-dashboard.whoop.com. Il <b>Client Secret</b> NON va qui: va nella variabile d'ambiente del proxy (vedi README).</p>
+    <label>Client ID</label>
+    <input id="s_clientId" value="${c.clientId}" placeholder="es. a1b2c3d4-..." />
+    <label>URL del proxy (lascia vuoto se l'app è su Vercel/stesso dominio)</label>
+    <input id="s_proxy" value="${c.proxyBase}" placeholder="https://mia-app.vercel.app" />
+    <label>Redirect URI da registrare nel dashboard WHOOP</label>
+    <input value="${redirectUri()}" readonly onclick="this.select()" />
+  </div>
+  <div class="card">
+    <h2>Sport di riferimento</h2>
+    <p class="hint">Puoi cambiarlo anche dalla dashboard.</p>
+    <select id="s_sport">
+      ${Object.entries(BENCH).map(([k,v])=>`<option value="${k}" ${c.sport===k?"selected":""}>${v.label}</option>`).join("")}
+    </select>
+  </div>
+  <button class="primary" onclick="saveSettings()">Salva</button>
+  <button class="ghost" onclick="logout()">Disconnetti / cancella dati</button>
+  `);
+}
+
+function metricCard(key){
+  const val = DATA.metrics[key];
+  const st = statusFor(key,val);
+  const b = BENCH[cfg().sport][key];
+  const badge = st.state==="elite"?`<span class="badge b-elite">ÉLITE</span>`
+              : st.state==="in"?`<span class="badge b-in">TOP RANGE</span>`
+              : st.state==="under"?`<span class="badge b-under">SOTTO</span>`:``;
+  // scala visuale
+  let scaleMin,scaleMax;
+  if(key==="rhr"){ scaleMin=30; scaleMax=75; }
+  else if(key==="hrv"){ scaleMin=20; scaleMax=150; }
+  else if(key==="vo2max"){ scaleMin=35; scaleMax=85; }
+  else if(key==="sleep"){ scaleMin=50; scaleMax=100; }
+  else { scaleMin=6; scaleMax=21; }
+  const pct = v => Math.max(0,Math.min(100,(v-scaleMin)/(scaleMax-scaleMin)*100));
+  const bandL = pct(b[0]), bandR = pct(b[1]);
+  const left = Math.min(bandL,bandR), width = Math.abs(bandR-bandL);
+  const mk = val!=null?pct(val):null;
+  const dec = key==="strain"?1:(key==="hrv"?0:0);
+  return `<div class="metric">
+    <div class="k"><span>${NAME[key]}</span>${badge}</div>
+    <div class="v">${fmt(val,dec)} <small>${UNIT[key]}</small></div>
+    <div class="bar">
+      <div class="band" style="left:${left}%;width:${width}%"></div>
+      ${mk!=null?`<div class="mk" style="left:${mk}%"></div>`:""}
+    </div>
+    <div class="scale"><span>${scaleMin}</span><span>élite ${b[0]}–${b[1]}</span><span>${scaleMax}</span></div>
+  </div>`;
+}
+
+function comparisonTable(){
+  const keys=["vo2max","rhr","hrv","sleep","strain"];
+  const sports=Object.keys(BENCH);
+  let head = `<tr><th>Metrica</th><th>Tu</th>${sports.map(s=>`<th>${BENCH[s].label}</th>`).join("")}</tr>`;
+  let rows = keys.map(k=>{
+    const val=DATA.metrics[k]; const dec=k==="strain"?1:0;
+    const me = fmt(val,dec);
+    const cells = sports.map(s=>{ const b=BENCH[s][k]; return `<td>${b[0]}–${b[1]}</td>`; }).join("");
+    return `<tr><td>${NAME[k]}</td><td class="me">${me} <span style="color:var(--mut)">${UNIT[k]}</span></td>${cells}</tr>`;
+  }).join("");
+  return `<table>${head}${rows}</table>`;
+}
+
+function analysisText(){
+  const s=cfg().sport, m=DATA.metrics, ex=DATA.extra;
+  const ups=[], dns=[];
+  const check=(k)=>{ const st=statusFor(k,m[k]); if(st.state==="elite"||st.state==="in") ups.push(k); else if(st.state==="under") dns.push(k); };
+  ["vo2max","rhr","hrv","sleep"].forEach(check);
+  const nm=k=>NAME[k];
+  let p1 = `Rispetto ai riferimenti <strong>${BENCH[s].label.toLowerCase()}</strong>, `;
+  if(ups.length && !dns.length) p1+=`il tuo profilo è già molto competitivo: ottimo su ${ups.map(nm).join(", ")}.`;
+  else if(ups.length) p1+=`sei forte su ${ups.map(nm).join(", ")}, mentre puoi guadagnare su ${dns.map(nm).join(", ")}.`;
+  else p1+=`c'è margine di crescita su ${dns.map(nm).join(", ")}: sono le leve su cui lavorare.`;
+
+  const vo2 = m.vo2max;
+  let p2 = vo2? `La tua <strong>VO₂max stimata</strong> è ~${fmt(vo2)} ml/kg/min (calcolata da FC max ${fmt(ex.maxHR)} e FC riposo ${fmt(m.rhr)}). `:``;
+  if(vo2){ const b=BENCH[s].vo2max;
+    p2 += vo2>=b[1]?`È nel range dei pro dello sport selezionato — capacità aerobica d'élite.`
+        : vo2>=b[0]?`Sei nella fascia dei pro: buona base aerobica.`
+        : `Sotto la fascia pro (${b[0]}–${b[1]}): lavoro aerobico e soglia possono alzarla.`; }
+
+  let p3 = `Recovery medio ${fmt(ex.recov)}%, sonno ~${fmt(ex.sleepHrs,1)} h a notte (qualità ${fmt(m.sleep)}%), frequenza respiratoria ${fmt(ex.resp,1)}. `;
+  p3 += m.hrv!=null ? `Una HRV media di ${fmt(m.hrv)} ms indica ${m.hrv>=BENCH[s].hrv[0]?"un buon tono parasimpatico e capacità di recupero":"margine per migliorare recupero e gestione del carico"}.` : ``;
+
+  const pills = ups.map(k=>`<span class="pill up">▲ ${nm(k)}</span>`).join("")
+              + dns.map(k=>`<span class="pill dn">▼ ${nm(k)}</span>`).join("");
+  return `<div class="analysis"><p>${p1}</p><p>${p2}</p><p>${p3}</p><div>${pills}</div></div>`;
+}
+
+function renderDashboard(){
+  const c=cfg(); const p=DATA.profile;
+  const name = p? `${p.first_name||""}` : "Atleta";
+  render(shell(`
+  <header class="top">
+    <div class="brand"><span class="dot"></span>${name||"Atleta"}</div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" onclick="loadAll()">⟳</button>
+      <button class="iconbtn" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+  <h1>Il tuo profilo atletico</h1>
+  <p class="sub">Medie sulle ultime ${DATA.extra.nRec} giornate · confronto con atleti pro</p>
+
+  <div class="seg" id="sportSeg">
+    ${Object.entries(BENCH).map(([k,v])=>`<button class="${c.sport===k?"on":""}" onclick="setSport('${k}')">${v.label}</button>`).join("")}
+  </div>
+
+  <div class="grid2">
+    ${metricCard("vo2max")}
+    ${metricCard("rhr")}
+    ${metricCard("hrv")}
+    ${metricCard("sleep")}
+  </div>
+  <div style="margin-top:12px">${metricCard("strain")}</div>
+
+  <div class="card">
+    <h2>Forma del profilo vs élite ${BENCH[c.sport].label}</h2>
+    <p class="hint">100 = livello atleta pro dello sport selezionato</p>
+    <canvas id="radar" height="300"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Analisi</h2>
+    ${analysisText()}
+  </div>
+
+  <div class="card">
+    <h2>Confronto con i 3 sport</h2>
+    <p class="hint">Range di riferimento atleti d'élite (indicativi)</p>
+    ${comparisonTable()}
+  </div>
+
+  ${DATA.workouts.length?`<div class="card">
+    <h2>Ultimi allenamenti</h2>
+    ${DATA.workouts.map(w=>{
+      const d=new Date(w.start).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});
+      const km=w.score.distance_meter?(w.score.distance_meter/1000).toFixed(1)+" km · ":"";
+      return `<div class="wk"><div><div class="n">${w.sport_name||"attività"}</div>
+        <div class="d">${d} · ${km}FC media ${w.score.average_heart_rate||"–"}</div></div>
+        <div class="s">${(w.score.strain||0).toFixed(1)}</div></div>`;
+    }).join("")}
+  </div>`:""}
+
+  <p class="foot">VO₂max è una stima (formula HRmax/HRrest), non una misura da laboratorio.<br>Benchmark indicativi da letteratura sportiva. Non è un dispositivo medico.</p>
+  `));
+  drawRadar();
+}
+
+function normalize(key,val){
+  // 0..120 dove 100 = raggiunto il livello pro (min della fascia élite)
+  const b=BENCH[cfg().sport][key]; if(val==null) return 0;
+  if(DIR[key]){ // higher better
+    const base = key==="vo2max"?35 : key==="hrv"?20 : key==="sleep"?50 : 6;
+    return Math.max(0,Math.min(120, (val-base)/(b[0]-base)*100));
+  }else{ // rhr lower better
+    const worst=80;
+    return Math.max(0,Math.min(120, (worst-val)/(worst-b[0])*100));
+  }
+}
+let radarChart=null;
+function drawRadar(){
+  const keys=["vo2max","rhr","hrv","sleep","strain"];
+  const labels=keys.map(k=>NAME[k].replace(" (stima)",""));
+  const me=keys.map(k=>Math.round(normalize(k,DATA.metrics[k])));
+  const pro=keys.map(()=>100);
+  const ctx=document.getElementById("radar"); if(!ctx) return;
+  if(radarChart) radarChart.destroy();
+  radarChart=new Chart(ctx,{type:"radar",
+    data:{labels,datasets:[
+      {label:"Tu",data:me,fill:true,backgroundColor:"rgba(0,224,164,.20)",borderColor:"#00e0a4",pointBackgroundColor:"#00e0a4",borderWidth:2},
+      {label:"Pro "+BENCH[cfg().sport].label,data:pro,fill:false,borderColor:"rgba(18,184,255,.7)",borderDash:[5,4],pointRadius:0,borderWidth:1.5},
+    ]},
+    options:{plugins:{legend:{labels:{color:"#8a909a",font:{size:11}}}},
+      scales:{r:{min:0,max:120,ticks:{display:false,stepSize:25},grid:{color:"#262b34"},angleLines:{color:"#262b34"},
+        pointLabels:{color:"#cfd3da",font:{size:11}}}}}
+  });
+}
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+function setSport(k){ LS.set("cfg_sport",k); renderDashboard(); }
+function openSettings(){ render(settingsView()); }
+function saveSettings(){
+  LS.set("cfg_clientId",document.getElementById("s_clientId").value.trim());
+  LS.set("cfg_proxyBase",document.getElementById("s_proxy").value.trim().replace(/\/$/,""));
+  LS.set("cfg_sport",document.getElementById("s_sport").value);
+  toast("Salvato ✓"); route();
+}
+function useManual(){
+  const tok=document.getElementById("manualTok").value.trim();
+  if(!tok) return toast("Inserisci un token");
+  LS.set("cfg_mode","direct");
+  LS.set("tokens",{access_token:tok,expires_at:Date.now()+3600*1000});
+  loadAll().catch(e=>render(connectView(e.message)));
+}
+function logout(){ ["tokens","cfg_mode","oauth_state"].forEach(LS.del); LS.set("cfg_mode","proxy"); route(); }
+
+/* ============================================================
+   ROUTER
+============================================================ */
+async function route(){
+  const params = new URLSearchParams(location.search);
+  if(params.get("code")){
+    const st=params.get("state");
+    render(loadingView("Autenticazione in corso…"));
+    try{
+      if(st && LS.get("oauth_state") && st!==LS.get("oauth_state")) throw new Error("state non valido");
+      LS.set("cfg_mode","proxy");
+      await exchangeCode(params.get("code"));
+      history.replaceState({},"",redirectUri());
+      await loadAll();
+    }catch(e){ history.replaceState({},"",redirectUri()); render(connectView(e.message)); }
+    return;
+  }
+  if(params.get("error")){ history.replaceState({},"",redirectUri()); return render(connectView("WHOOP: "+params.get("error"))); }
+  if(tokens()){
+    try{ await loadAll(); }
+    catch(e){ render(connectView(e.message)); }
+  }else{
+    render(connectView());
+  }
+}
+
+/* service worker */
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+route();
+</script>
+</body>
+</html>
